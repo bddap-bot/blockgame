@@ -38,13 +38,13 @@ pub struct KeyBinds {
     pub use_item: MouseButton,
     /// Tapped: a held place button sprays a wall of blocks nobody asked for.
     pub place_block: MouseButton,
-    /// Makes one of whatever you are holding.
+    /// Opens the crafting rig, and makes one inside it.
     pub craft: KeyCode,
     /// Gets into the car in front of you, and back out of it again.
     pub ride: KeyCode,
     /// The four keys a code is typed on, in [`Dir::ALL`] order. There is no row of number
     /// keys any more: a number key reaches nine cells and then stops, and what replaced it
-    /// reaches everything in two presses and never runs out.
+    /// reaches everything in two presses.
     pub dpad: [KeyCode; 4],
 }
 
@@ -76,8 +76,7 @@ pub struct PadBinds {
     pub jump: GamepadButton,
     /// Y
     pub toggle_fly: GamepadButton,
-    /// X — makes one of whatever you are holding. The only face button no
-    /// movement action uses, so crafting never fights with jumping.
+    /// X — opens the crafting rig, and makes one inside it.
     pub craft: GamepadButton,
     /// B — get in the car, get out of the car. The last free face button, and the one a
     /// thumb is already resting on.
@@ -91,7 +90,7 @@ pub struct PadBinds {
     /// L1 — hold to descend while flying
     pub descend: GamepadButton,
     /// The pad, in [`Dir::ALL`] order — the four keys every code is typed on. Two presses
-    /// reach anything the game has, and go on reaching it as the registry grows.
+    /// reach anything the game has.
     pub dpad: [GamepadButton; 4],
     /// Start — opens the pause menu, where quitting and sharing this world's ticket
     /// live. It used to take a two-button chord to quit, which nobody who had not read
@@ -134,7 +133,7 @@ pub struct Intent {
     /// break.
     pub use_item: bool,
     pub place_block: bool,
-    /// Make one of whatever the cursor is on.
+    /// Open the crafting rig.
     pub craft: bool,
     /// Get into your car, or out of it. Tapped: held, it would be a door flapping.
     pub ride: bool,
@@ -247,8 +246,7 @@ pub fn gather_intent(
     *intent = out;
 }
 
-/// The menu's own read of the same devices. Runs while a menu is up and nowhere else, so
-/// a d-pad press cannot both drum the pad and move a menu cursor.
+/// The menu's own read of the same devices.
 pub fn gather_menu_intent(
     keys: Res<ButtonInput<KeyCode>>,
     pads: Query<&Gamepad>,

@@ -113,7 +113,7 @@ pub struct Code {
 /// of them. The seventeenth item is the one that has no key left, and [`FITS`] is what
 /// refuses to compile it rather than leaving it unreachable.
 const ROSETTE: [[Option<Item>; KEYS]; KEYS] = [
-    // Left — the ground, in the order a hole goes down through it.
+    // Left — the ground.
     [
         Some(Item::Grass),
         Some(Item::Dirt),

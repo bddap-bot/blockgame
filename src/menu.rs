@@ -5,8 +5,7 @@
 //! in one and stops in the other — and the players here are children who learn one
 //! screen and expect the next to behave.
 //!
-//! Sized for the Deck's 1280x800 panel held at arm's length: [`ROW_FONT`] is the
-//! smallest text on either menu, and the menus are the only text in the game.
+//! Sized for the Deck's 1280x800 panel held at arm's length.
 
 use bevy::prelude::*;
 

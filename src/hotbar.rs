@@ -41,7 +41,7 @@ const ARM_STEP: f32 = 150.0;
 /// of the keyboard is what says they are the same object.
 const PAD_AT: Vec2 = Vec2::new(640.0, 552.0);
 const REST_AT: Vec2 = Vec2::new(640.0, 742.0);
-/// The held thing, drawn twice the size of a key: the one thing on this surface a player
+/// The held thing, drawn bigger than a key: the one thing on this surface a player
 /// is looking at while they play.
 const HUB: f32 = 56.0;
 /// A little d-pad with one arm lit — the unit both halves of a code are drawn as.

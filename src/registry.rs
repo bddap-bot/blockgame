@@ -220,9 +220,7 @@ impl Fall {
 /// What an item *is*.
 ///
 /// [`Class::Block`] says which voxel the item puts in the world; [`Class::Tool`] says what
-/// its use button does. The rest are the classes the requirement sheets ask for, and carry
-/// only a colour, because a colour is all there is to draw of a thing with no behaviour
-/// yet.
+/// its use button does.
 ///
 /// A [`Use`] lives on the tool arm and a [`Fall`] on the equippable arm, rather than beside
 /// the class, so a component cannot be given a rifle's range or a parachute's canopy by a
@@ -245,8 +243,7 @@ pub enum Class {
 /// Everything a player can hold, in wire order.
 ///
 /// Wire ids are declaration indices, exactly as for [`Block`] — **append new variants at
-/// the end**, or an older peer decodes a rifle as a hammer. `items_are_declaration_order`
-/// pins it.
+/// the end**, or an older peer decodes a rifle as a hammer.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 pub enum Item {
     // Gathered: break the block, keep the block.
@@ -365,8 +362,8 @@ impl Item {
                 },
                 recipe: &[(Item::Wood, 2), (Item::Nail, 1)],
             },
-            // The fastest thing in the game, and the last word in digging: a block a
-            // frame or two. Nothing digs faster, because nothing may outrun `EDIT_RATE`.
+            // The last word in digging. Nothing digs faster, because nothing may outrun
+            // `EDIT_RATE`.
             Item::Drill => ItemDef {
                 name: "drill",
                 class: Tool {

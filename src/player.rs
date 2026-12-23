@@ -49,7 +49,6 @@ const _: () = assert!(SAFE_LANDING_SPEED > JUMP_SPEED);
 /// worth naming: terminal speed needs a drop of nearly sixty blocks and nothing in the
 /// terrain is that tall, so a curve pegged there charges a sliver for every fall a child can
 /// really take, and leaves the cushion and the parachute with nothing to save them from.
-/// Thirty is about the tallest cliff the generator makes.
 pub const WORST_LANDING_SPEED: f32 = 39.5;
 const _: () = assert!(SAFE_LANDING_SPEED < WORST_LANDING_SPEED);
 
@@ -216,7 +215,7 @@ pub fn land(speed: f32, ground: Block) -> Landing {
 #[derive(Component, Debug, Clone)]
 pub struct Player {
     pub pos: Vec3,
-    /// Radians, left-handed about +Y. 0 looks down -Z.
+    /// Radians, right-handed about +Y. 0 looks down -Z.
     pub yaw: f32,
     /// Radians. `input::PITCH_LIMIT` is what keeps it just shy of straight up/down, where
     /// the camera basis degenerates.
@@ -378,7 +377,7 @@ impl Move {
 /// Moves the player box by `delta`, sliding along whatever it hits.
 ///
 /// `pos` must not already be inside a block. A player who is anyway — a peer can place one
-/// on you, since the placement rules only check the *placer's* own box — is pushed one
+/// on you, since the host checks where it last heard you were — is pushed one
 /// step toward the nearest way out instead of moving: the X/Z snap below resolves an
 /// overlap by moving *backwards* into the block, and from inside one you cannot break your
 /// way out either ([`crate::raycast::cast`] declines to target anything with the eye
@@ -792,7 +791,7 @@ mod tests {
         assert!(!m.grounded(), "there is nothing known to stand on");
     }
 
-    /// `would_trap` only guards the box of the player doing the placing, so a peer can
+    /// The host checks a placement against where it last heard you were, so a peer can
     /// build a block into you. From inside one, the X/Z snap moves you further in and
     /// `raycast::cast` refuses to target anything — without a push-out, that is a restart.
     #[test]
@@ -939,7 +938,7 @@ mod tests {
         );
     }
 
-    /// Running out is a couple of seconds on your back and then a whole player again — no
+    /// Running out is a few seconds on your back and then up again — no
     /// respawn, nothing dropped. A second bad landing while down must not extend it, or a
     /// child who fell into a pit never gets up.
     #[test]

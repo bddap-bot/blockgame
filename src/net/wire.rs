@@ -61,7 +61,7 @@ pub enum Msg {
     ///
     /// The world is split per chunk because a chunk holds at most one edit per block,
     /// which bounds a part — see [`MAX_FRAME_LEN`]. Sending the whole world in one message
-    /// has no such bound: past about a million edits it cannot be encoded at all, and the
+    /// has no such bound: past [`MAX_FRAME_LEN`] it cannot be encoded at all, and the
     /// world becomes permanently unjoinable.
     WorldPart { edits: Vec<(BlockPos, Block)> },
     /// Peer → host it is an *intent*; host → peer it is *authoritative*. Reliable: a
@@ -115,10 +115,11 @@ const _: () = assert!(BLOCKS_PER_CHUNK * EDIT_LEN + 64 <= MAX_FRAME_LEN);
 
 /// Datagram payloads must fit QUIC's guaranteed minimum datagram size, which is a little
 /// over a kilobyte before path-MTU discovery grows it. The datagram class is [`Msg::Pose`]
-/// alone, and a pose varies only over what is in the hand — a list `every_pose` can
-/// enumerate — so `datagram_messages_fit` checks the whole class exhaustively rather than
-/// sampling it. That is what lets the sender pick a transport from the message alone, with
-/// no runtime size check and no silent fallback to the reliable path.
+/// alone, and a pose varies only over what is in the hand and whether a car is out — a list
+/// `every_pose` can enumerate — so `datagram_messages_fit` checks the whole class
+/// exhaustively rather than sampling it. That is what lets the sender pick a transport from
+/// the message alone, with no runtime size check and no silent fallback to the reliable
+/// path.
 pub const MAX_DATAGRAM_LEN: usize = 1024;
 
 /// Bytes of length prefix in front of every stream frame.
@@ -129,7 +130,7 @@ pub const LEN_PREFIX: usize = 4;
 /// Fixint little-endian is the format on the wire. The two properties that are *not*
 /// `bincode::serialize`'s defaults are the point of naming it here: a limit, so a decode
 /// cannot be talked into allocating more than a frame may hold, and reject-trailing, so a
-/// frame padded out to the maximum is an error rather than a valid message with megabytes
+/// frame padded out to the maximum is an error rather than a valid message with a megabyte
 /// of free ballast attached.
 fn codec() -> impl bincode::Options {
     use bincode::Options;
@@ -356,7 +357,7 @@ mod tests {
         assert!(decode::<Msg>(&bytes).is_err());
     }
 
-    /// A frame padded out with junk must not decode. Otherwise a one-byte message can be
+    /// A frame padded out with junk must not decode. Otherwise a four-byte message can be
     /// sent as a maximum-size frame, and the allocation it costs the receiver is never
     /// even punished with an error.
     #[test]

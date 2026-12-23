@@ -78,7 +78,7 @@ const _: () = assert!(MAX_STEP < HALF_LENGTH);
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Car {
     pub pos: Vec3,
-    /// Radians, left-handed about +Y, as everywhere else: 0 faces -Z.
+    /// Radians, right-handed about +Y, as everywhere else: 0 faces -Z.
     pub yaw: f32,
     /// Along its own facing. Negative is reverse.
     pub speed: f32,
@@ -188,7 +188,7 @@ fn ground_under(world: &World, pos: Vec3, yaw: f32) -> Ground {
 /// One frame of driving: `control.x` steers, `control.y` is the throttle. Both come
 /// straight off the left stick, so a car is driven with the hand that walks.
 pub fn drive(world: &World, mut car: Car, control: Vec2, dt: f32) -> Car {
-    // Steering right *lowers* the yaw: yaw is left-handed about +Y, so it climbs to the
+    // Steering right *lowers* the yaw: yaw is right-handed about +Y, so it climbs to the
     // left. `a_car_and_a_player_face_the_same_way` pins the convention.
     car.yaw -= control.x.clamp(-1.0, 1.0) * TURN_RATE * dt;
 
@@ -335,11 +335,11 @@ mod tests {
             .expect("the test world has ground here")
     }
 
-    /// Facing +X. Yaw is left-handed about +Y and 0 faces -Z, so a quarter turn the other
+    /// Facing +X. Yaw is right-handed about +Y and 0 faces -Z, so a quarter turn the other
     /// way points a car down the long axis these tests build walls across.
     const EAST: f32 = -std::f32::consts::FRAC_PI_2;
 
-    /// One second of driving, at the frame rate the game clamps to.
+    /// `seconds` of driving, at sixty frames a second.
     fn drive_for(world: &World, mut car: Car, control: Vec2, seconds: f32) -> Car {
         let dt = 1.0 / 60.0;
         for _ in 0..(seconds / dt) as u32 {

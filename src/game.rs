@@ -2,10 +2,10 @@
 //! joining.
 //!
 //! [`Role`] is consulted only where authority differs: [`authorized`] (whose word counts),
-//! [`submit_edit`] and [`open_forge`] (who may change the world and who may spend a
-//! pile), [`net_receive`] (who relays), and [`run`] (which of the two the player is told
-//! they are). Everything else is role-blind, which is what "single player is multiplayer
-//! with zero peers" has to mean if it is going to stay true.
+//! [`submit_edit`] and [`submit_forge_crafts`] (who may change the world and who may spend a
+//! pile), [`net_receive`] (who relays), and [`enter_world`] (which of the two the player is
+//! told they are). Everything else here is role-blind, which is what "single player is
+//! multiplayer with zero peers" has to mean if it is going to stay true.
 
 use bevy::input::InputSystems;
 use bevy::prelude::*;
@@ -113,8 +113,8 @@ struct Seen {
 
 /// Edits one peer may ask for per second, sustained.
 const EDIT_RATE: f32 = 10.0;
-/// Edits a peer may ask for at once. A person breaking blocks does one per click, so this
-/// is slack for a laggy burst arriving together, not a play style.
+/// Edits a peer may ask for at once: slack for a laggy burst arriving together, not a play
+/// style.
 const EDIT_BURST: f32 = 40.0;
 /// Edits per second across *everyone*. Identities are free — a peer can reconnect, or
 /// arrive under a new key, and be handed a fresh per-peer bucket — so the world's growth
@@ -238,7 +238,7 @@ pub fn run(start: Start) -> anyhow::Result<()> {
         primary_window: Some(Window {
             title: "blockgame".into(),
             // Borderless fullscreen at whatever the screen really is, never a fixed size:
-            // a 1280x800 window is native on the Deck's panel but a quarter-resolution
+            // a 1280x800 window is native on the Deck's panel but a low-resolution
             // image on the TV, which gamescope then stretches to 3840x2160. The HUD is
             // laid out for 800 rows and scaled back up by [`hud::scale_to_screen`], so
             // the world gets the pixels and the overlay keeps its size.
@@ -547,8 +547,8 @@ fn apply_intent(
 /// What a body flat on its back can still ask for.
 ///
 /// One place, above everything that acts on an [`Intent`], so being winded gates driving,
-/// digging, placing, crafting and climbing into a car for free — rather than each of those
-/// systems having to remember a check, and one of them forgetting. Looking round and
+/// digging, placing, opening the rig and climbing into a car for free — rather than each of
+/// those systems having to remember a check, and one of them forgetting. Looking round and
 /// pausing survive: a child who cannot see out, or cannot reach the menu that quits, is
 /// stuck.
 fn mind_the_body(me: Res<Me>, mut intent: ResMut<Intent>) {
@@ -736,7 +736,7 @@ fn apply_if_legal(
     // `Air`: bedrock unprotected, occupied space "empty". Peers edit far from wherever the
     // host's own player happens to be standing, so the host generates the chunk it is being
     // asked about rather than deciding blind. `stream_chunks` drops it again on its next
-    // pass if nobody is near it.
+    // pass if the host's own player is not near it.
     sim.load_chunk(pos.chunk());
     // How far this player may work is read off their own pile, here, rather than taken
     // from anything they said: a gun is a thing the host handed them, and it is the host
@@ -1079,8 +1079,7 @@ fn undress_the_forge(
     grab_mouse(&mut cursor, true);
 }
 
-/// The rig is read, not aimed at: the mouse comes back so a player on a keyboard is not
-/// spinning the world behind it while they walk the graph.
+/// The rig is read, not aimed at, so the mouse comes back.
 fn let_go_of_the_mouse(
     mut intent: ResMut<Intent>,
     mut cursor: Query<&mut CursorOptions, With<PrimaryWindow>>,

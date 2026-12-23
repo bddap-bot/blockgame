@@ -125,7 +125,7 @@ fn main() -> Result<()> {
         name: net::lan::this_machine(),
         // A ticket carries no addresses, so this is the dial that leans on iroh's
         // address lookup — which is the right one for a friend who is not on this
-        // network, and the whole reason the flag stays.
+        // network.
         join: join.map(iroh::EndpointAddr::new),
     })
 }

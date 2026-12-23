@@ -167,7 +167,7 @@ impl World {
             chunks: HashMap::new(),
             edits: HashMap::new(),
         };
-        // Through the same door as every other edit: a peer's `Welcome` is untrusted
+        // Through the same door as every other edit: a host's world is untrusted
         // input, and `set_block` is where an out-of-bounds one is refused.
         for (pos, block) in edits {
             world.set_block(pos, block);
@@ -539,10 +539,9 @@ mod tests {
     /// Worldgen is part of the wire format: peers trade a `u64` seed and each builds the
     /// world from it, so two builds that disagree by one block cannot play together.
     ///
-    /// A failure here means worldgen changed — every world anyone has already built in is
-    /// now a different world, and old and new builds desync. That is a deliberate act, not
-    /// a mystery: if the change was wanted, re-pin this number from the new output and
-    /// expect saved worlds to shift under their owners. If it was not, the change is a bug.
+    /// A failure here means worldgen changed, and old and new builds desync. That is a
+    /// deliberate act, not a mystery: if the change was wanted, re-pin this number from the
+    /// new output. If it was not, the change is a bug.
     #[test]
     fn worldgen_is_pinned() {
         assert_eq!(worldgen_fingerprint(1337), 0xd14d_be43_e4b3_e882);

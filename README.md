@@ -127,7 +127,7 @@ whatever *that* is made of unfolds underneath — and typing the same code outsi
 same thing in your hand. One selection, two views of it: the pad says which thing, the rig
 says what it costs and takes the payment. Craft makes one.
 
-One press makes one thing, deepest first, so holding craft on a car makes its eight nails
+One press makes one thing, deepest first, so pressing craft on a car makes its eight nails
 one at a time and then the car — the multi-step build, with the wait replaced by watching
 it happen.
 
@@ -154,7 +154,7 @@ it in your hand.
 
 Landing hard hurts. A drop of four blocks is free — a jump never costs anything — and past
 that it costs hearts in proportion to how fast you hit the ground, with a thirty-block
-cliff taking a whole player. The bar is in the top-left corner.
+cliff taking a whole player.
 
 Running out is not death. There is nothing to lose and nowhere to wake up: you are flat on
 your back for three seconds, and then you get up where you landed with what those seconds
@@ -247,12 +247,13 @@ travels is which block, and what it became.
 
 ## Adding things
 
-Everything lives in `src/registry.rs`, in two tables.
+Items and blocks are two tables in `src/registry.rs`.
 
 A **new thing to craft** is one row: an `Item` variant, an arm in `Item::def` naming its
 class and its recipe, and an entry in `Item::ALL`, plus a free key on the rosette in
-`src/code.rs` — which is where it gets its code and its tune. It is then craftable and
-travels over the network with no other file touched. An item with no key does not compile.
+`src/code.rs` — which is where it gets its code and its tune — and a picture in
+`src/glyph.rs`. It is then craftable and travels over the network with no other file
+touched. An item with no key or no picture does not compile.
 
 A **new block** is the same plus its own half: a `Block` variant, an arm in `Block::def`
 giving it a colour, and an item of class `Block` that places it. Colour lives in the mesh,

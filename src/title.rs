@@ -72,8 +72,8 @@ enum Doing {
     /// Reading the list, waiting to be told which world.
     Choosing,
     /// Dialing. The network boots on a thread of its own because joining waits on a host
-    /// that may be slow or gone, and a window frozen for twenty seconds is
-    /// indistinguishable from a crash.
+    /// that may be slow or gone, and a frozen window is indistinguishable
+    /// from a crash.
     ///
     /// The lock is what lets the receiver — which is `Send` but not `Sync` — live in a
     /// resource. It is never contended: whoever polls it holds `&mut Title`.
@@ -81,7 +81,7 @@ enum Doing {
         what: String,
         outcome: Mutex<Receiver<anyhow::Result<Boot>>>,
     },
-    /// It did not work, and why. Any button goes back to the list.
+    /// It did not work, and why. Confirm or back returns to the list.
     Failed(String),
 }
 

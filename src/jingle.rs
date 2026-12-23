@@ -71,8 +71,8 @@ pub fn play(mut commands: Commands, voice: Res<Voice>, mut pad: ResMut<Pad>) {
 /// One plucked note, as a mono 16-bit WAV.
 ///
 /// A whole file rather than raw samples because that is the format bevy's audio already
-/// knows how to decode; the alternative is a custom decoder for eight fifths of a second
-/// of sound.
+/// knows how to decode; the alternative is a custom decoder for two seconds of
+/// sound.
 fn wav(hz: f32) -> Vec<u8> {
     let samples = (RATE as f32 * SECONDS) as u32;
     let mut pcm = Vec::with_capacity(samples as usize * 2);

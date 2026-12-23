@@ -45,8 +45,8 @@ const fn p(x: f32, y: f32, w: f32, h: f32, round: f32, tone: f32) -> Part {
 /// The shaded top, front and side of a cube, in that order — the base every ground block
 /// is drawn as, with its own markings stacked on top.
 ///
-/// Written once because seven items are a cube with something on it, and a cube whose lit
-/// face wandered between them would read as seven different shapes.
+/// Written once because four items are a cube with something on it, and a cube whose lit
+/// face wandered between them would read as four different shapes.
 const CUBE: [Part; 3] = [
     p(0.12, 0.14, 0.76, 0.20, 0.04, 1.42),
     p(0.12, 0.32, 0.52, 0.54, 0.04, 1.0),
@@ -95,8 +95,8 @@ const SAND: &[Part] = &[
     p(0.48, 0.42, 0.06, 0.06, 1.0, 0.72),
 ];
 
-/// A log, end-on: the one block that is not a cube, because wood and dirt are the same
-/// brown and a child picking the wrong one gets no hammer.
+/// A log, end-on: not a cube, because wood and dirt are the same brown and a child picking
+/// the wrong one gets no hammer.
 const WOOD: &[Part] = &[
     p(0.26, 0.20, 0.48, 0.68, 0.16, 0.72),
     p(0.24, 0.12, 0.52, 0.24, 1.0, 1.30),
@@ -120,8 +120,8 @@ const CUSHION: &[Part] = &[
 ];
 
 /// A spike, not a tee. The round head is barely wider than the shank and the point is
-/// long, so that at the size the code pad draws it — grey, beside the hammer, with no
-/// colour to tell them apart — it is unmistakably the smaller and pointier of the two.
+/// long, so that at the size the code pad draws it, it is unmistakably smaller and pointier
+/// than the hammer.
 const NAIL: &[Part] = &[
     p(0.38, 0.09, 0.24, 0.13, 1.0, 1.40),
     p(0.44, 0.20, 0.12, 0.38, 0.1, 1.0),
@@ -132,7 +132,7 @@ const NAIL: &[Part] = &[
 
 /// A claw hammer, and deliberately **asymmetric**: the head hangs further to one side than
 /// the other and the claw splits. A symmetric head over a centred handle is the same
-/// silhouette as a nail, and those two are keys two and three of the code.
+/// silhouette as a nail.
 const HAMMER: &[Part] = &[
     p(0.30, 0.12, 0.44, 0.22, 0.06, 1.55),
     p(0.16, 0.13, 0.16, 0.10, 0.4, 1.35),
@@ -155,7 +155,7 @@ const HANDGUN: &[Part] = &[
     p(0.44, 0.44, 0.14, 0.06, 0.0, 0.50),
 ];
 
-/// Longer than anything else in the game, and the only thing with a scope on it.
+/// The only thing with a scope on it.
 const RIFLE: &[Part] = &[
     p(0.05, 0.34, 0.82, 0.11, 0.04, 1.35),
     p(0.05, 0.42, 0.30, 0.19, 0.09, 0.72),

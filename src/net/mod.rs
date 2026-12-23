@@ -349,7 +349,7 @@ impl<C: Clone> Bus<C> {
 /// and reads back [`lan::Beacon::port`], so it never has to take the port off a game
 /// somebody is playing.
 ///
-/// Joining blocks until the host's `Welcome` arrives, so the game is built with a
+/// Joining blocks until the host's whole world arrives, so the game is built with a
 /// complete world in hand and no "world not ready yet" state exists to handle.
 pub fn boot(join: Option<EndpointAddr>, seed: u64, name: &str, discovery: u16) -> Result<Boot> {
     let rt = tokio::runtime::Builder::new_multi_thread()
@@ -876,8 +876,8 @@ mod tests {
 
     /// The ghost. A datagram decoded in the moment its link died, delivered after the
     /// departure, spawns the player the game has just forgotten — and nothing ever removes
-    /// that avatar again: it stands there for the rest of the session, inflating the player
-    /// count and, on the host, holding a spot where no block may be placed.
+    /// that avatar again: it stands there for the rest of the session and, on the
+    /// host, holds a spot where no block may be placed.
     #[tokio::test]
     async fn a_message_cannot_follow_its_own_departure() {
         let (bus, mut inbox) = bus();

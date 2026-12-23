@@ -15,7 +15,7 @@ use bevy::window::PrimaryWindow;
 
 /// The screen the whole HUD is drawn for: the Deck's panel. Every size in this file is in
 /// its pixels, and [`scale_to_screen`] scales them to the panel actually in front of the
-/// player — the pad and the rig included, since they are laid out in the same pixels.
+/// player — the pad included, since it is laid out in the same pixels.
 const DESIGN_ROWS: f32 = 800.0;
 
 /// A top-level piece of the HUD. Marked so the crafting rig can put the words away in one

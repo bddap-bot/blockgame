@@ -23,8 +23,7 @@ nix-shell --run 'cargo clippy --all-targets -- --deny warnings'
 nix-shell --run 'cargo test -- --test-threads=2'
 ```
 
-CI runs these checks; keep all three green before pushing code. Handhelds pull
-`main` on launch.
+CI runs these checks; keep all three green before pushing code.
 
 ## Content and motion
 
@@ -33,7 +32,7 @@ Follow [README.md](README.md#adding-things) for adding content. Keep additions i
 `src/glyph.rs`; exhaustive checks catch missing slots and glyphs. Changes elsewhere
 to make content appear should prompt a design check.
 
-Review movement from the running game: `blockgame craft-film` drives the real rig
+Review movement from the running game: `blockgame film` drives the real rig
 systems and writes PNG frames. Assemble those into a GIF; a mock-up does not
 verify behavior.
 

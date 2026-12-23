@@ -96,7 +96,7 @@ fn script() -> Vec<Beat> {
     // Type the nail's code at the rig and it re-centres on the nail — no walking.
     code(&mut beats, &mut at, Item::Nail, 34);
     // Eight presses of craft, one nail each: the bead row on the string up to the car
-    // lights one bead at a time, which is the whole idea in eight seconds.
+    // lights one bead at a time, which is the whole idea.
     for _ in 0..8 {
         beats.push(Beat(at, Press::Craft));
         at += 11;

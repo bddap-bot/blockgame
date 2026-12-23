@@ -21,11 +21,11 @@ pub enum Skin {
     Suit,
     /// Teal: trim, boots, mittens, the visor ring, the car's lamps and hubs.
     Trim,
-    /// Grey hardware — the backpack, the roll bar, the bumpers.
+    /// Grey hardware — the backpack, the bumpers.
     Gear,
     /// Near-black gloss: the visor, the rocket inked on the chest panel, tyres and glass.
     Dark,
-    /// Bodywork, painted whatever colour the registry gives [`Item::Car`] — so the car in
+    /// Bodywork, painted whatever colour the registry gives the item — so the car in
     /// the world and its key on the pad are the same blue by construction.
     Paint(Item),
 }
@@ -100,8 +100,7 @@ pub const SPACEMAN: &[Part] = &[
 ///
 /// Open-topped for a second reason too — the body has no sitting pose, so a driver stands
 /// on the deck. Under a roof that would be a spaceman with his helmet through the ceiling.
-/// Big enough to be a car around him rather than a skateboard under him: the tub comes up
-/// past his belt, which is what makes him read as being *in* it.
+/// Big enough to be a car around him rather than a skateboard under him.
 pub const CAR: &[Part] = &[
     // the floor pan, and the low deck inside it the driver stands on
     part(Skin::Paint(Item::Car), [1.52, 0.22, 2.30], [0.0, 0.11, 0.0]),
@@ -369,8 +368,7 @@ mod tests {
             "the car's lowest part is at {lowest}, not on the ground"
         );
 
-        // The wheels are the widest parts along both axes, and their centres are the
-        // footprint.
+        // The wheels' centres are the footprint.
         let corner = |x: f32, z: f32| {
             CAR.iter().any(|p| {
                 (p.at[0] - x).abs() < 0.01 && (p.at[2] - z).abs() < 0.01 && p.size[1] > 0.3
@@ -400,7 +398,7 @@ mod tests {
             "the driver's feet are at {}, the deck under them at {deck}",
             seat.y
         );
-        // ... and the whole standing figure fits inside the roll bar's footprint, so he
+        // ... and the whole standing figure fits inside the car's footprint, so he
         // reads as being *in* the car rather than balanced on it.
         let widest = CAR
             .iter()

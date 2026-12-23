@@ -269,8 +269,8 @@ impl Graph {
 /// The next single craft that gets the player closer to `want`, or nothing if the chain
 /// is blocked on something that has to be dug up.
 ///
-/// One press makes one thing, deepest first, so holding the button builds a car from the
-/// bottom up and the player watches each step happen. That is the whole of "multi-step
+/// One press makes one thing, deepest first, so pressing again and again builds a car from
+/// the bottom up and the player watches each step happen. That is the whole of "multi-step
 /// crafting with no wait": the wait is replaced by the animation of the step.
 pub fn next_step(stock: &Inventory, want: Item) -> Option<Item> {
     if stock.can_craft(want) {
@@ -394,8 +394,8 @@ fn icon(item: Item) -> (&'static [Part], f32, f32) {
         Class::Block(_) => (BLOCK, 1.0, 0.0),
         Class::Component { .. } => (NAIL, 1.0, 0.0),
         Class::Equippable { .. } => (PARACHUTE, 1.0, 0.0),
-        // Every part table is written about its own feet, and the car's is the game's:
-        // it is lifted by half its height so it hangs on the string like everything else.
+        // The car's table is the game's, written about its underside, so it is dropped to
+        // hang on the string like everything else.
         Class::Vehicle { .. } => (avatar::CAR, 0.54, -0.42),
         Class::Tool { .. } => match item {
             Item::Drill => (DRILL, 1.0, 0.0),
@@ -483,8 +483,8 @@ pub struct NodeView {
 pub struct Bead {
     part: Item,
     nth: u32,
-    /// Distance along the string, so the wave that runs up a satisfied string is a
-    /// function of this and the clock and needs no per-bead state.
+    /// Distance along the string, so a lit bead's swell is a function of this and the
+    /// clock and needs no per-bead state.
     along: f32,
     lit: Handle<StandardMaterial>,
     dark: Handle<StandardMaterial>,
@@ -644,7 +644,7 @@ pub fn drive(
     }
     if nav.craft {
         // The deepest thing that is actually makeable, not the thing pointed at: a child
-        // holding the button on a car makes the nails first and sees each one appear.
+        // pressing the button on a car makes the nails first and sees each one appear.
         if let Some(step) = next_step(&pocket.0, forge.middle()) {
             requests.0.push(step);
         }
@@ -788,9 +788,8 @@ pub fn rebuild(
 // six small systems each say what they animate in their own name.
 // ---------------------------------------------------------------------------
 
-/// Beads light up as the pile fills, and a string whose beads are all lit runs a slow
-/// wave up itself — the difference between "ready" and "still owed", with no tick, no
-/// number and no colour anybody has to be taught.
+/// Beads light up as the pile fills, and lit ones swell — the difference between "have it"
+/// and "still owed", with no tick, no number and no colour anybody has to be taught.
 pub fn beads(
     time: Res<Time>,
     pocket: Res<Pocket>,
@@ -849,9 +848,6 @@ pub fn nodes(
 
 /// The ring around the thing in the middle: green when the button in their hand would make
 /// one right now, amber when something under it still has to be dug up or built.
-///
-/// It slides rather than jumps, so re-centring the rig on a code reads as the ring
-/// travelling to the new thing and the graph rearranging around it.
 pub fn cursor(
     time: Res<Time>,
     pocket: Res<Pocket>,
