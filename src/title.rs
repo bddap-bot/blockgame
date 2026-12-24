@@ -111,8 +111,8 @@ enum Pick {
     Join(lan::Game),
 }
 
-/// The rows, in the order they are drawn. Hosting is first: it is the one that always
-/// works, and it is what the first child to pick up a Deck wants.
+/// The rows, in the order they are drawn. Hosting is first: it is what the first child to
+/// pick up a Deck wants.
 fn picks(games: &[lan::Game]) -> Vec<Pick> {
     std::iter::once(Pick::Host)
         .chain(games.iter().cloned().map(Pick::Join))
@@ -302,8 +302,8 @@ mod tests {
         }
     }
 
-    /// Hosting is always offered and always first, so the row a child lands on when the
-    /// menu opens is the one that cannot fail.
+    /// Hosting is always offered and always first, so it is the row a child lands on when
+    /// the menu opens.
     #[test]
     fn hosting_is_the_first_row_with_or_without_company() {
         assert_eq!(picks(&[]), vec![Pick::Host]);

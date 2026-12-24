@@ -25,9 +25,9 @@ use crate::player;
 use crate::registry::Fall;
 use crate::world::{BlockPos, WORLD_HEIGHT, World};
 
-/// Flat out, in blocks per second. Faster than a sprint is the whole point of a car —
-/// `a_car_beats_running` is what keeps it true — and it stays well under the host's
-/// `TRAVEL_RATE`, because a driver's feet ride the same pose budget as a runner's.
+/// Flat out, in blocks per second. Faster than a sprint is the whole point of a car,
+/// and it stays well under the host's `TRAVEL_RATE`, because a driver's feet ride the same
+/// pose budget as a runner's.
 pub const TOP_SPEED: f32 = 14.0;
 /// Backwards is for getting off a wall, not for travelling.
 pub const REVERSE_SPEED: f32 = 5.0;
@@ -56,9 +56,9 @@ pub const HALF_LENGTH: f32 = 0.90;
 pub const HALF_WIDTH: f32 = 0.76;
 
 /// The driver's feet, relative to the car's underside: `+X` right, `+Y` up, `-Z` forward —
-/// the same model space [`crate::avatar`] draws in. On the deck and behind the bonnet, so
-/// there is something in shot from the seat. `avatar::the_driver_stands_on_the_deck` pins
-/// it to the model, rather than to a number that drifts away from it.
+/// the same model space [`crate::avatar`] draws in. On the deck and behind the bonnet.
+/// `avatar::the_driver_stands_on_the_deck` pins it to the model, rather than to a number
+/// that drifts away from it.
 pub const SEAT: Vec3 = Vec3::new(0.0, 0.28, 0.32);
 /// How far from the car you may still get into it.
 pub const BOARDING_RANGE: f32 = 3.5;
@@ -162,8 +162,8 @@ fn column(world: &World, x: f32, z: f32, ceiling: f32) -> Ground {
 /// What is under the car's four corners, taking the highest — so a car straddling a step
 /// rides up onto it instead of sinking a corner into it.
 ///
-/// The search starts [`MAX_CLIMB`] above the car, not at the sky: a block higher than the
-/// car can climb is a wall, and a wall is not something to be stood on top of.
+/// The search starts [`MAX_CLIMB`] above the car, not at the sky, so what is overhead is
+/// not ground.
 fn ground_under(world: &World, pos: Vec3, yaw: f32) -> Ground {
     let rot = Quat::from_rotation_y(yaw);
     let mut top: Option<f32> = None;
@@ -286,8 +286,7 @@ pub fn toggle_ride(ride: Ride, feet: Vec3) -> (Ride, Vec3) {
         }
         // Too far away to reach the door. Walk to it.
         Ride::Parked(_) => (ride, feet),
-        // Out of the driver's side, and the car stops: one left with its speed still on
-        // would drive itself away with nobody in it.
+        // Out of the driver's side, and the car stops.
         Ride::Driving(car) => {
             let parked = Car { speed: 0.0, ..car };
             (Ride::Parked(parked), parked.step_out())
@@ -552,11 +551,7 @@ mod tests {
 
         let rolling = Car { speed: 9.0, ..car };
         let (out, standing) = toggle_ride(Ride::Driving(rolling), seated);
-        assert_eq!(
-            out,
-            Ride::Parked(car),
-            "the car drove off without its driver"
-        );
+        assert_eq!(out, Ride::Parked(car), "the parked car kept its speed");
         assert!(
             standing.distance(car.pos) > HALF_WIDTH,
             "stepped out into the car: {standing}"

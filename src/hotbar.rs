@@ -1,13 +1,13 @@
 //! The hotbar, drawn as the thing you press it with.
 //!
-//! There is no bar. What sits over the world is one picture of what you are holding, and under
+//! There is no bar. What sits over the world is one picture of what you have picked, and under
 //! it two little d-pads with one arm lit on each — the code that gets you there. Press any
-//! direction and the whole pad blooms open: four clusters in a cross, four things in a cross on
-//! each cluster, laid out exactly as [`crate::code`]'s ROSETTE is written. Press a second
-//! direction and it shuts on whatever you landed on.
+//! direction and the whole pad blooms open: four clusters in a cross, up to four things in
+//! a cross on each, laid out exactly as [`crate::code`]'s ROSETTE is written. Press a
+//! second direction and it shuts on whatever you landed on.
 //!
 //! **Not one word anywhere.** A thing is its picture ([`crate::glyph`]) in its own colour
-//! from the registry; how many you have is a row of notches under its key, and more than
+//! from the registry; how many you have is a row of notches under its picture, and more than
 //! [`MANY`] is one solid bar, because past a handful the answer a child wants is "lots".
 //! What a thing *does* is not written here either — it is the shape of it, and the rig is
 //! where what it costs is drawn.
@@ -60,8 +60,7 @@ const SPARE: Color = Color::srgba(1.0, 1.0, 1.0, 0.09);
 /// than hidden: pressing one key is how a child is shown the other three.
 const ASIDE: f32 = 0.62;
 /// How dark a thing you have none of is drawn. Darkened, never faded: fading it as well
-/// would multiply the two dimmings together on a cluster that is also pushed aside, and
-/// four of the fourteen things would be invisible whenever the pad was open anywhere else.
+/// would multiply the two dimmings together on a cluster that is also pushed aside.
 const UNOWNED: f32 = 0.55;
 /// One cluster's plate, as a side. Everything that has to not overlap is derived from it.
 const CLUSTER: f32 = 2.0 * KEY_STEP + CELL + 14.0;
@@ -102,7 +101,7 @@ pub struct Quad {
 pub struct PadRoot;
 
 /// Everything the surface is drawn from: the pad mid-code, the pile it counts, the thing
-/// in hand, and how far open the whole thing is this frame.
+/// picked, and how far open the whole thing is this frame.
 ///
 /// One value threaded through, rather than five arguments arriving in a different order at
 /// every level of the drawing — which is how a cluster ends up drawn with another key's
@@ -223,8 +222,8 @@ fn cluster(out: &mut Vec<Quad>, look: &Look, arm: Dir) {
     }
 }
 
-/// One key: what is behind it, how many of them you have, and whether it is the one in
-/// your hand.
+/// One key: what is behind it, how many of them you have, and whether it is the one
+/// picked.
 fn cell(out: &mut Vec<Quad>, look: &Look, at: Vec2, item: Item, code: Code, lit: f32) {
     let n = look.pile.count(item);
     let w = CELL + 10.0;
@@ -261,7 +260,7 @@ fn cell(out: &mut Vec<Quad>, look: &Look, at: Vec2, item: Item, code: Code, lit:
     notches(out, at + Vec2::new(0.0, CELL * 0.5 + 1.0), item, n, lit);
 }
 
-/// What you are holding, and the two presses that get you there.
+/// What you have picked, and the two presses that get you there.
 fn hub(out: &mut Vec<Quad>, look: &Look) {
     let (held, middle, bloom) = (look.held, look.middle, look.bloom);
     let code = code::of(held);
@@ -286,7 +285,7 @@ fn hub(out: &mut Vec<Quad>, look: &Look) {
         1.0,
     );
 
-    // At rest the two chips are a label: the code of the thing in your hand, which is the
+    // At rest the two chips are a label: the code of the thing you have picked, which is the
     // code that gets it back. Mid-code they are a progress bar instead — the key you just
     // hit, and an unpressed pad waiting for the second one.
     let keys = match look.pad.arm() {
@@ -392,8 +391,7 @@ fn picture(out: &mut Vec<Quad>, at: Vec2, size: f32, item: Item, dark: f32, alph
     }
 }
 
-/// A rectangle placed by its middle — everything on this surface is positioned that way,
-/// because everything on it is arranged around the middle of a cross.
+/// A rectangle placed by its middle.
 fn quad(out: &mut Vec<Quad>, at: Vec2, w: f32, h: f32, round: f32, color: Color) {
     out.push(Quad {
         x: at.x - w * 0.5,
@@ -585,8 +583,8 @@ mod tests {
         );
     }
 
-    /// The ring lands on the key of the thing in your hand, and on no other key —
-    /// wherever that key is, and whichever arm the pad happens to be open on.
+    /// The ring lands on the key of the thing you have picked, and on no other key,
+    /// wherever that key is.
     ///
     /// Drawn against an empty pile on purpose: with nothing owned, nothing else on the pad
     /// is solid white, so what this measures really is the ring.

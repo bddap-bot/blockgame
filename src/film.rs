@@ -1,5 +1,5 @@
 //! `blockgame film` — drives the pad and the crafting rig through a scripted session and
-//! saves every frame.
+//! saves it as a PNG a frame.
 //!
 //! Both surfaces are things that *move*: a pad blooms open and shuts on two presses, beads
 //! light one at a time, parts fly up their strings, a graph re-centres. A still picture is
@@ -37,8 +37,7 @@ const FPS: u32 = 24;
 const TAIL: u32 = 12;
 
 /// Frames run before the first one is kept. A bevy app's first frames have a half-built
-/// render graph, and the rig's camera is the *second* one in this app — early on it draws
-/// nothing at all, which reads as a bug in the rig rather than as the warm-up it is.
+/// render graph.
 const SETTLE: u32 = 10;
 
 #[derive(Resource)]
@@ -326,10 +325,7 @@ fn close_the_rig(commands: Commands, nav: Res<forge::Nav>, rig: Query<Entity, Wi
     }
 }
 
-/// The film has no speaker, and a queue nobody empties is a queue that grows all session.
-/// What the notes would have sounded like is on the screen anyway: a press lights its
-/// cluster or flashes its landing key in that key's own colour — the same fact for an eye
-/// instead of an ear.
+/// The film plays no notes, and a queue nobody empties is a queue that grows all session.
 fn hush(mut pad: ResMut<Pad>) {
     pad.sounded.clear();
 }

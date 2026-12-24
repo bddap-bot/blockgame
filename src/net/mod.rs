@@ -39,8 +39,7 @@ pub const ALPN: &[u8] = b"bddap-bot/blockgame/4";
 /// sends. Not per message — a clock the host restarts by sending something bounds nothing,
 /// and every part it sends is memory the joiner keeps. Generous because it now has the
 /// transfer to cover too, and a well-built world over a relay is a slow minute, not a
-/// hostile one. It bites only on a host that answered and then went quiet: an unreachable
-/// one fails the dial long before this.
+/// hostile one. An unreachable host fails the dial long before this.
 const JOIN_TIMEOUT: Duration = Duration::from_secs(60);
 /// The most world a joining peer will take in before it decides the host is lying.
 ///
@@ -62,10 +61,10 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 /// and because a joining peer is handed one frame per edited chunk at once.
 const SEND_QUEUE_BYTES: usize = 32 * 1024 * 1024;
 /// Inbound connections a host will hold at once. Dialing is cheap and each link costs a
-/// read buffer and two tasks, so this is the ceiling on what a stranger can make a host
+/// read buffer and its tasks, so this is the ceiling on what a stranger can make a host
 /// allocate.
 const MAX_INBOUND_LINKS: usize = 32;
-/// Bytes read from a stream per syscall. The frame header is a peer's *claim* about bytes
+/// Bytes read from a stream at once. The frame header is a peer's *claim* about bytes
 /// it has not sent; reading in bounded bites means memory tracks what actually arrived
 /// rather than what was promised.
 const READ_CHUNK: usize = 64 * 1024;
@@ -90,8 +89,8 @@ pub enum Event {
     /// A player's first link arrived. On the host this means somebody joined; on a peer
     /// it is the host, which it already knows it dialled.
     Joined(PlayerId),
-    /// A link went away. On the host this means a player left; on a peer it means the
-    /// host is gone.
+    /// A player's last link went away. On the host this means a player left; on a peer it
+    /// means the host is gone.
     Left(PlayerId),
 }
 

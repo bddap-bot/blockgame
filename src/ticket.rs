@@ -41,7 +41,7 @@ fn short(path: &Path) -> String {
 /// Somewhere to put the join ticket so it can leave this machine.
 ///
 /// The clipboard is opened once and held for the life of the game, and that is
-/// load-bearing rather than thrift: on X11 and Wayland the copying process *is* the
+/// load-bearing rather than thrift: on X11 the copying process *is* the
 /// clipboard until something else takes it over, so a handle dropped after the copy
 /// takes the ticket with it and the paste a minute later comes up empty.
 #[derive(Default)]

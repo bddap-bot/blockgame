@@ -14,7 +14,7 @@ const MOUSE_SENSITIVITY: f32 = 0.0022;
 const STICK_LOOK_SPEED: f32 = 3.4;
 /// Sticks report small values at rest; below this they read as zero.
 const STICK_DEADZONE: f32 = 0.18;
-/// Pitch stops just shy of straight up/down, where the camera basis degenerates.
+/// Pitch stops just shy of straight up/down.
 pub const PITCH_LIMIT: f32 = std::f32::consts::FRAC_PI_2 - 0.01;
 const _: () = assert!(PITCH_LIMIT < std::f32::consts::FRAC_PI_2 && PITCH_LIMIT > 1.5);
 
@@ -145,7 +145,7 @@ pub struct Intent {
 /// Separate from [`Intent`] because a menu is asked different questions than a world is,
 /// and folding "which row" into "which way am I walking" would put a cursor on every
 /// gameplay system's plate. The *bindings* are shared where they overlap — confirm is
-/// [`PadBinds::jump`], the same A that jumps — so a button means one thing everywhere.
+/// [`PadBinds::jump`], the same A that jumps.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct MenuIntent {
     /// Rows to move the cursor, this frame.

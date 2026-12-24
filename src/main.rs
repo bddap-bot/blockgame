@@ -89,8 +89,8 @@ fn main() -> Result<()> {
             let holding = holding
                 .map(|name| {
                     registry::Item::named(&name).ok_or_else(|| {
-                        // The game shows pictures, not names, so the error is the one
-                        // place a caller can read the spelling from.
+                        // The game shows pictures, not names, so the error
+                        // lists the spellings.
                         anyhow::anyhow!(
                             "no item is called {name:?} — one of: {}",
                             registry::Item::ALL

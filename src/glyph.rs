@@ -112,7 +112,7 @@ const LEAVES: &[Part] = &[
     p(0.26, 0.48, 0.46, 0.46, 1.0, 1.0),
 ];
 
-/// A pillow: the only soft-cornered block, which is the whole of what a cushion is.
+/// A pillow.
 const CUSHION: &[Part] = &[
     p(0.06, 0.24, 0.88, 0.54, 0.55, 1.0),
     p(0.18, 0.32, 0.30, 0.12, 0.5, 1.45),

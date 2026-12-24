@@ -51,7 +51,7 @@ impl Subject {
 const BACKDROP: Color = Color::srgb(0.52, 0.72, 0.95);
 
 /// Frames rendered before the shot is taken. The first frame of a Bevy app has no
-/// shadows, no prepared meshes and a half-built render graph; a few frames of settling
+/// prepared meshes and a half-built render graph; a few frames of settling
 /// costs milliseconds and is the difference between a portrait and a grey rectangle.
 const SETTLE_FRAMES: u32 = 8;
 

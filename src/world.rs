@@ -69,8 +69,7 @@ impl BlockPos {
 }
 
 /// A block's slot inside one chunk. Only [`LocalPos::new`] makes one, so a [`Chunk`] read
-/// cannot address another column: `x`/`z` past [`CHUNK_SIZE`] would index the next column
-/// along and hand back its block as this one's.
+/// cannot address another column.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct LocalPos {
     x: i32,
@@ -216,9 +215,9 @@ impl World {
         }
         let mut chunk = generate_chunk(self.seed, cp);
         if let Some(overlay) = self.edits.get_mut(&cp) {
-            // First sight of what worldgen makes here: learn each baseline, and drop the
-            // edits that turn out to ask for what is already there. That is where a
-            // joiner's log gets pruned, since it arrives with no baselines at all.
+            // Learn each baseline, and drop the edits that turn out to ask for what is
+            // already there. That is where a joiner's log gets pruned, since it arrives
+            // with no baselines at all.
             overlay.retain(|pos, o| {
                 // `set_block` is the only door in and it refuses a block outside the
                 // world, so an edit that names no slot came from nowhere — drop it.
@@ -268,8 +267,8 @@ impl World {
     /// what may be placed where — is the host's call, made once in
     /// `game::edit_is_legal` before anything reaches this far.
     ///
-    /// Returns `false` for an out-of-bounds write (a malformed or hostile peer message),
-    /// which the caller drops rather than replicating.
+    /// Returns `false` for an out-of-bounds write, which the caller drops rather than
+    /// replicating.
     pub fn set_block(&mut self, pos: BlockPos, block: Block) -> bool {
         let Some(local) = pos.local() else {
             return false;
@@ -468,8 +467,8 @@ fn plant_tree(chunk: &mut Chunk, cp: ChunkPos, seed: u64, wx: i32, wz: i32, trun
     let top = base + trunk;
     let origin = cp.origin();
 
-    // A tree is planted from every chunk it reaches into, so most of what it asks for
-    // lands outside this one: not a slot here, nothing to write.
+    // A tree is planted from every chunk it reaches into, so some of what it asks for may
+    // land outside this one: not a slot here, nothing to write.
     let mut put = |pos: BlockPos, b: Block, overwrite_solid: bool| {
         let Some(at) = LocalPos::new(pos.x - origin.x, pos.y, pos.z - origin.z) else {
             return;

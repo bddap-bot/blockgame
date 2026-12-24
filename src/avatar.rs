@@ -4,7 +4,7 @@
 //! bubble helmet whose dark visor is ringed in teal, a backpack, a chest panel with a
 //! rocket on it, mitten hands, knee patches and boots. [`CAR`] is the buggy he drives.
 //! Every part of both is the same unit cube scaled and placed, so a model *is* its table
-//! and swapping one for a different shape is an edit to that table — no other file changes.
+//! and swapping one for a different shape is an edit to that table.
 //!
 //! Coordinates are relative to the thing's own feet, in blocks: `+Y` is up, `-Z` is the way
 //! it faces. A player's feet and a car's underside are the same origin, which is what lets
@@ -59,7 +59,7 @@ pub const SPACEMAN: &[Part] = &[
     part(Skin::Suit, [0.46, 0.58, 0.26], [0.0, 1.06, 0.0]),
     part(Skin::Trim, [0.48, 0.09, 0.28], [0.0, 0.815, 0.0]),
     part(Skin::Trim, [0.40, 0.08, 0.28], [0.0, 1.36, 0.0]),
-    // backpack, with a tank strapped either side of it
+    // backpack, with two tanks strapped to it
     part(Skin::Gear, [0.32, 0.40, 0.14], [0.0, 1.10, 0.19]),
     part(Skin::Trim, [0.07, 0.30, 0.07], [-0.10, 1.12, 0.28]),
     part(Skin::Trim, [0.07, 0.30, 0.07], [0.10, 1.12, 0.28]),

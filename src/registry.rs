@@ -146,8 +146,8 @@ impl Block {
     /// Does this voxel draw? The mesher's only notion of presence — it emits faces for a
     /// visible voxel and hides the faces a visible voxel is pressed against.
     ///
-    /// Deliberately *not* [`Block::solid`], which is physics: a walk-through block that
-    /// still has to be seen would otherwise draw a full six-face cube and occlude nothing.
+    /// Deliberately *not* [`Block::solid`], which is physics: a walk-through block may
+    /// still have to be seen.
     pub fn visible(self) -> bool {
         self != Block::Air
     }
@@ -538,8 +538,7 @@ mod tests {
     }
 
     /// [`Item::ALL`] is the array an inventory is — indexed by [`Item::index`], which is the
-    /// `as` discriminant. An item missing from the list has no pile; one listed out of order
-    /// indexes somebody else's pile.
+    /// `as` discriminant. An item missing from the list has no pile.
     #[test]
     fn items_are_declaration_order() {
         for (i, item) in Item::ALL.iter().enumerate() {
@@ -583,8 +582,8 @@ mod tests {
         }
     }
 
-    /// [`Item::placing`] is a reverse lookup, so two items placing one block would make
-    /// "what did breaking this give me" a coin toss.
+    /// [`Item::placing`] is a reverse lookup, so of two items placing one block, one could
+    /// never be got back by breaking it.
     #[test]
     fn one_item_per_block() {
         let mut placed: Vec<Block> = Item::ALL.iter().filter_map(|i| i.places()).collect();
@@ -763,8 +762,8 @@ mod tests {
     }
 
     /// A block that gave back everything it took would be a child bouncing on a cushion for
-    /// ever, higher each time. A fraction of what it took is a trampoline; all of it is a
-    /// bug — checked over every block.
+    /// ever. A fraction of what it took is a trampoline; all of it is a bug — checked over
+    /// every block.
     #[test]
     fn nothing_bounces_higher_than_it_fell() {
         for block in every_block() {

@@ -1,23 +1,22 @@
 //! The Forge — the recipe graph as a thing you look at, with no words on it.
 //!
-//! Press craft and a rig unfolds in the air in front of you: the thing you are making
-//! hangs in the middle, what it is made of hangs below it, and what *it* goes into hangs
-//! above. Parts are wired to their products by glowing strings, and threaded on each
-//! string is one bead per unit that recipe asks for — lit if you have that one, dark if
-//! you still owe it. A four-year-old reads "three lit, five dark" without being able to
-//! read anything.
+//! Press craft and a rig unfolds in the air in front of you: what the thing you are
+//! making is made of hangs below it, and what *it* goes into hangs above. Parts are wired
+//! to their products by glowing strings, and threaded on each string is one bead per unit
+//! that recipe asks for — lit if you have that one, dark if you still owe it. A
+//! four-year-old reads "three lit, five dark" without being able to read anything.
 //!
-//! **Why a neighbourhood and not the whole table.** Every node is placed by its *longest*
-//! path down from the focus, so every string runs strictly upward and a part used by two
+//! **Why a neighbourhood and not the whole table.** Every node is placed by *longest*
+//! path, so every string runs strictly upward and a part used by two
 //! different products is one node with two strings leaving it — which is already true in
 //! the registry today, where stone feeds both the car and the nail the car needs. That is
 //! the whole reason this is a graph layout and not a tree walk: a second parent adds a
 //! string, never a copy.
 //!
-//! **Two presses to any recipe.** The rig has no cursor of its own: it hangs whatever the
-//! pad ([`crate::hotbar`]) is holding in the middle, and the pad stays on screen while the
+//! **Two presses to any recipe.** The rig has no cursor of its own: it is hung around
+//! whatever the pad ([`crate::hotbar`]) is holding, and the pad stays on screen while the
 //! rig is up. So a code typed in here re-centres the graph on that thing, and the same code
-//! typed out in the world puts that thing in your hand — one selection, two views of it.
+//! typed out in the world picks that thing — one selection, two views of it.
 //!
 //! **No words, and no second inventory.** What the player is told is carried by shape
 //! (everything but a block has its own silhouette), by colour (the registry's own), by the
@@ -62,7 +61,7 @@ const POP: f32 = 0.30;
 /// from a script under `film`, so the rig itself never asks which.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct Nav {
-    /// Make the thing in the middle, or the next thing it needs.
+    /// Make the focus, or the next thing it needs.
     pub craft: bool,
     /// Back to the world.
     pub leave: bool,
@@ -114,10 +113,10 @@ pub struct Graph {
 impl Graph {
     /// Lays the neighbourhood of `focus` out.
     ///
-    /// Depth is the *longest* path from the focus rather than the shortest, which is
-    /// the one decision that makes this a graph layout: stone is reachable from the car
-    /// in one hop and in two, and taking the longer one puts it below the nail that also
-    /// needs it, so both strings run upward and neither item is drawn twice.
+    /// Depth is by *longest* path rather than by shortest, which is the one decision that
+    /// makes this a graph layout: stone is reachable from the car in one hop and in two, and
+    /// taking the longer one puts it below the nail that also needs it, so both strings run
+    /// upward and neither item is drawn twice.
     pub fn around(focus: Item) -> Graph {
         let mut tier: HashMap<Item, i32> = HashMap::from([(focus, 0)]);
         // Upwards first: everything that needs the focus, however far around, each as far
@@ -265,8 +264,7 @@ impl Graph {
     }
 }
 
-/// The next single craft that gets the player closer to `want`, or nothing if the chain
-/// is blocked on something that has to be dug up.
+/// The next single craft that gets the player closer to `want`, or nothing if there is none.
 ///
 /// One press makes one thing, deepest first, so pressing again and again builds a car from
 /// the bottom up and the player watches each step happen. That is the whole of "multi-step
@@ -432,10 +430,10 @@ pub struct Rig;
 #[derive(Component)]
 pub struct Built;
 
-/// The rig's state between frames: what is in the middle, and what the pile looked like
-/// when it was last drawn.
+/// The rig's state between frames: what the focus is, and what the pile looked like
+/// when something in it last grew.
 ///
-/// There is no cursor. The thing in the middle is the thing the pad is holding, and the pad
+/// There is no cursor. The focus is the thing the pad is holding, and the pad
 /// is the same two presses inside the rig as it is outside — so a rig cursor would be a
 /// second way to point at an item, next to a way that already reaches every item in two
 /// presses. The one that could be somewhere else was the one that went.
@@ -457,7 +455,7 @@ impl Forge {
         }
     }
 
-    /// What the rig is centred on.
+    /// The focus.
     pub fn middle(&self) -> Item {
         self.graph.item_at(self.graph.focus)
     }
@@ -496,7 +494,7 @@ pub struct Notch {
     lit: Handle<StandardMaterial>,
 }
 
-/// The ring around the thing in the middle.
+/// The ring around the focus.
 #[derive(Component)]
 pub struct Cursor;
 
@@ -626,9 +624,9 @@ pub fn leave(mut commands: Commands, rig: Query<Entity, With<Rig>>) {
 
 /// Follows the pad, and asks for crafts.
 ///
-/// The rig has no navigation of its own: whatever the pad is holding is what hangs in the
-/// middle, so typing a code inside the rig re-centres it on that thing — and typing the
-/// same code outside puts the same thing in your hand. Two presses reach any recipe in the
+/// The rig has no navigation of its own: whatever the pad is holding is the
+/// focus, so typing a code inside the rig re-centres it on that thing — and typing the
+/// same code outside picks the same thing. Two presses reach any recipe in the
 /// game from any other, which is a thing walking a graph could never promise.
 pub fn drive(
     nav: Res<Nav>,
@@ -691,8 +689,6 @@ pub fn rebuild(
                 .looking_at(ORIGIN + to, Vec3::Y)
                 .with_scale(Vec3::new(0.045, 0.045, along.length())),
         ));
-        // Beads sit on the middle of the string, so they never disappear
-        // behind the things at either end of it.
         for nth in 0..wire.need {
             let along_frac = if wire.need == 1 {
                 0.5
@@ -844,7 +840,7 @@ pub fn nodes(
     }
 }
 
-/// The ring around the thing in the middle: green when the button in their hand would make
+/// The ring around the focus: green when the button in their hand would make
 /// one right now, amber when it would not.
 pub fn cursor(
     time: Res<Time>,
@@ -911,8 +907,7 @@ pub fn eye(time: Res<Time>, forge: Res<Forge>, mut eye: Query<&mut Transform, Wi
 ///
 /// Driven off the [`Pocket`] rather than off the button, because the button is a *request*
 /// and the host is what answers it: on a peer the answer arrives a round trip later, and
-/// a rig that popped on the press would cheer for crafts the host refused. One rule
-/// covers both — the thing that grew is the thing that was made.
+/// a rig that popped on the press would cheer for crafts the host refused.
 pub fn react(
     mut commands: Commands,
     kit: Res<Kit>,
@@ -1005,7 +1000,7 @@ mod tests {
         );
     }
 
-    /// No item is laid out twice, whatever is in the middle — a bead row that counted one of
+    /// No item is laid out twice, whatever the focus is — a bead row that counted one of
     /// two copies would be a lie.
     #[test]
     fn every_item_appears_at_most_once() {

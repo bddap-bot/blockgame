@@ -275,8 +275,7 @@ impl Pad {
         self.struck = None;
     }
 
-    /// Moves the drawing on. The pad is open for exactly as long as a code is half typed,
-    /// so nothing outside decides when it shows.
+    /// Moves the drawing on. The pad is open for exactly as long as a code is half typed.
     pub fn tick(&mut self, dt: f32) {
         let want = if self.arm.is_some() { 1.0 } else { 0.0 };
         self.bloom += (want - self.bloom) * (dt * BLOOM_RATE).min(1.0);
@@ -401,8 +400,7 @@ mod tests {
         );
     }
 
-    /// The pad opens while a code is half typed and shuts itself after. Nothing else gets
-    /// a say, so it cannot be left open over the world.
+    /// The pad opens while a code is half typed and shuts itself after.
     #[test]
     fn the_pad_opens_on_the_first_press_and_shuts_on_the_second() {
         let mut pad = Pad::default();

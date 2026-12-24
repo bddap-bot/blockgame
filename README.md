@@ -90,16 +90,16 @@ You start empty-handed. Breaking a block puts it in your pocket; placing one spe
 
 There is no bar of cells to walk along. **Every thing you can hold is two presses of the
 d-pad**, and the pad is drawn as the thing you press it with: press any direction and it
-blooms into four clusters in a cross, four things in a cross on each cluster. Press a
+blooms into four clusters in a cross, up to four things in a cross on each. Press a
 second direction and it shuts on whatever you landed on. Four keys times four keys is
 sixteen, the game holds fourteen things, and none of them is further away than any other.
 
 ![the pad open, four clusters in a cross with the forest cluster lit](docs/hotbar.png)
 
-The rest of the time it is a badge in the bottom of the screen: the picture of what is in
-your hand, and under it two little d-pads with one arm lit on each — the code that
+The rest of the time it is a badge in the bottom of the screen: the picture of what you have
+picked, and under it two little d-pads with one arm lit on each — the code that
 gets it. Nothing on any of it is written. A thing is its picture in its own colour, and
-how many you have is a row of notches under its key, up to a handful and then one solid
+how many you have is a row of notches under its picture, up to a handful and then one solid
 bar.
 
 **Every key is a note too.** Down is the lowest and up is the highest, left sits under
@@ -109,22 +109,22 @@ back to it. The eight notes are arithmetic, not files.
 
 ## Making things
 
-Press craft and **the rig** unfolds in the air in front of you, on whatever you are
-holding.
+Press craft and **the rig** unfolds in the air in front of you, on whatever you have
+picked.
 
 ![the crafting rig: a car above wood, nails and stone, wired together by beaded strings](docs/design/crafting-forge.gif)
 
-Nothing in it is written. The thing you are making hangs in the middle, what it is made of
-hangs below it, and what it goes into hangs above. Every recipe is a glowing string with
-one bead on it per unit that recipe asks for — lit for the ones you have, dark for the ones
-you still owe — so "eight nails, you have three" is five dark beads and not a sentence. The
-bar of notches beside a thing is how many you own, and the ring around the cursor is green
+Nothing in it is written. What the thing you are making is made of hangs below it, and
+what it goes into hangs above. Every ingredient is a glowing string with one bead on it per
+unit the recipe asks for — lit for the ones you have, dark for the ones you still owe — so
+"eight nails, you have three" is five dark beads and not a sentence. The bar of notches
+beside a thing is how many you own, and the ring around the thing you are making is green
 when the button in your hand would make one right now.
 
 **The rig has no navigation of its own.** The pad stays up in front of it and goes on
 meaning the same thing, so typing a thing's code in here re-centres the graph on it and
-whatever *that* is made of unfolds underneath — and typing the same code outside puts the
-same thing in your hand. One selection, two views of it: the pad says which thing, the rig
+whatever *that* is made of unfolds underneath — and typing the same code outside picks the
+same thing. One selection, two views of it: the pad says which thing, the rig
 says what it costs and takes the payment. Craft makes one.
 
 One press makes one thing, deepest first, so pressing craft on a car makes its eight nails
@@ -153,7 +153,7 @@ it in your hand.
 ## Falling
 
 Landing hard hurts. A drop of four blocks is free — a jump never costs anything — and past
-that it costs hearts in proportion to how fast you hit the ground, with a thirty-block
+that the faster you hit the ground the more hearts it costs, with a thirty-block
 cliff taking a whole player.
 
 Running out is not death. There is nothing to lose and nowhere to wake up: you are flat on
@@ -221,7 +221,7 @@ puts him at the wheel, which is how the seat above got checked.
 | `src/hotbar.rs`     | the pad: the code keyboard, drawn without words                  |
 | `src/glyph.rs`      | what every thing looks like, as a handful of rectangles          |
 | `src/jingle.rs`     | the eight notes a code is made of, synthesised at startup        |
-| `src/hud.rs`        | the crosshair, and a one-line notice                             |
+| `src/hud.rs`        | the crosshair, and a notice                                      |
 | `src/forge.rs`      | **the crafting rig** — the recipe graph, drawn without words     |
 | `src/film.rs`       | `film`: the pad and the rig, driven by a script, one PNG a frame |
 | `src/world.rs`      | chunk storage and seed-deterministic terrain                     |

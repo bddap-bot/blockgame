@@ -116,7 +116,7 @@ const EDIT_RATE: f32 = 10.0;
 /// Edits a peer may ask for at once: slack for a laggy burst arriving together, not a play
 /// style.
 const EDIT_BURST: f32 = 40.0;
-/// Edits per second across *everyone*. Identities are free — a peer can reconnect, or
+/// Edits per second across every peer. Identities are free — a peer can reconnect, or
 /// arrive under a new key, and be handed a fresh per-peer bucket — so the world's growth
 /// has to be bounded by something no identity resets.
 const WORLD_EDIT_RATE: f32 = 40.0;
@@ -130,13 +130,13 @@ const _: () = assert!(WORLD_EDIT_RATE < EDIT_RATE * 8.0);
 const TRAVEL_RATE: f32 = player::FLY_SPEED * 3.0;
 const TRAVEL_BURST: f32 = 64.0;
 // A driver's feet are in the car, so a car quicker than this allowance would have its own
-// driver refused as a teleporter: their pose would be dropped and nobody would see them
-// move at all. `driving_stays_inside_the_travel_budget` walks the arithmetic.
+// driver refused as a teleporter. `driving_stays_inside_the_travel_budget` walks the
+// arithmetic.
 const _: () = assert!(vehicle::TOP_SPEED < TRAVEL_RATE);
 
 /// An allowance that refills with time: a token bucket.
 ///
-/// Two things a peer must not have for free: edits, which are permanent world state the
+/// Two things a peer must not have for free: edits, which are world state the
 /// host stores and ships to every future joiner, and movement, which is what every
 /// proximity rule is checked against.
 struct Budget {
@@ -160,15 +160,17 @@ impl Budget {
 
     /// Takes `cost`, or reports that this peer is asking for too much too fast.
     fn spend(&mut self, cost: f32) -> bool {
-        if self.tokens < cost {
-            return false;
+        // This way round because a NaN cost has to be refused.
+        if self.tokens >= cost {
+            self.tokens -= cost;
+            true
+        } else {
+            false
         }
-        self.tokens -= cost;
-        true
     }
 }
 
-/// The world's own edit allowance, which no reconnect and no new identity resets.
+/// What every peer together may edit, which no reconnect and no new identity resets.
 #[derive(Resource)]
 struct WorldBudget(Budget);
 
@@ -509,8 +511,7 @@ fn apply_intent(
     held: Res<Held>,
     mut camera: Query<&mut Transform, With<Camera3d>>,
 ) {
-    // A long frame (window drag, a chunk-mesh hitch) must not turn into a teleport
-    // through the floor.
+    // A long frame (window drag, a chunk-mesh hitch) must not turn into a teleport.
     let dt = time.delta_secs().min(0.05);
     let p = &mut me.0;
 
@@ -672,23 +673,20 @@ fn car_transform(pos: Vec3, yaw: f32) -> Transform {
 }
 
 /// Is the block within `reach` of a player standing at `actor`? Measured eye to nearest
-/// point of the block, which is the same thing the client's raycast bounds.
+/// point of the block.
 fn within_reach(actor: Vec3, pos: BlockPos, reach: f32) -> bool {
     let eye = actor + Vec3::Y * player::EYE_HEIGHT;
     let corner = pos.corner();
     eye.distance(eye.clamp(corner, corner + Vec3::ONE)) <= reach + REACH_LAG
 }
 
-/// Every rule an edit must satisfy, in one place, applied by the host to its own player
-/// and to every peer alike.
+/// The host's rules for an edit, applied to its own player and to every peer alike.
 ///
-/// This is what makes host-authoritative *real*: none of it is taken on the asker's
-/// word, so a modified client can ask for anything and still cannot break bedrock, reach
-/// across the map, overwrite a block that is already there, or wall anybody in.
+/// This is what makes host-authoritative *real*: a modified client can ask for anything
+/// and still cannot break bedrock or overwrite a block that is already there.
 ///
-/// `standing` is every player the host knows the position of, the actor included. A block
-/// placed inside somebody wedges *them*, so whose box it is does not matter — checking only
-/// the placer's own box left "build into the person next to you" wide open.
+/// `standing` is every player the host knows the position of, the actor included: a block
+/// may be placed inside none of them.
 ///
 /// `reach` is how far this player's own things let them *break* — see [`Inventory::reach`].
 /// Building is always arm's length, whatever they own: a gun knocks the top off the next
@@ -797,7 +795,7 @@ enum Edit {
     Announcement { pos: BlockPos, block: Block },
 }
 
-/// The ONE place a block change enters the game, from local input or from the wire.
+/// Takes one requested or announced block change, from local input or from the wire.
 ///
 /// The host is authoritative: it checks every request against [`edit_is_legal`], applies
 /// it, announces it, and tells the actor what they have left. A peer only asks — it does
@@ -968,8 +966,7 @@ fn target_and_edit(
     }
 }
 
-/// The scope. The view narrows while a scoped tool is being used, and springs back the
-/// moment the trigger is let go.
+/// The scope. The view narrows while a scoped tool is being used.
 ///
 /// One button does both because the Deck's other trigger is the place button: holding R2
 /// with the rifle is aiming *and* firing, which is also how a six-year-old expects a
@@ -991,12 +988,7 @@ fn aim_zoom(
         return;
     };
     if let Projection::Perspective(p) = &mut *projection {
-        let fov = FOV / zoom;
-        // Only on a change: assigning through the `Mut` marks the projection dirty, and a
-        // dirty projection is a matrix rebuilt for a camera that did not move.
-        if p.fov != fov {
-            p.fov = fov;
-        }
+        p.fov = FOV / zoom;
     }
 }
 
@@ -1101,7 +1093,7 @@ fn standing(me: &Player, peers: &Peers) -> Vec<Vec3> {
         .collect()
 }
 
-/// Is `from` entitled to say this? The whole trust boundary, in one pure function.
+/// Is `from` entitled to say this?
 ///
 /// A peer has exactly one link — to the host — so it believes that endpoint and nobody
 /// else. The host talks to many peers, and a peer may only ever speak for itself: ask for
@@ -1378,11 +1370,7 @@ impl Peers {
     /// The host's word on who is here, applied whole — the only way a player comes into
     /// existence, and the only way one stops.
     ///
-    /// Absolute, so it can be applied twice to the same answer and needs no order against
-    /// itself. That is what closes the ghost: presence rides the stream and poses ride
-    /// datagrams, with no order between the two, so a departure sent as a delta can be
-    /// overtaken by a pose relayed an instant earlier — and the avatar that pose put back
-    /// stands there for the rest of the session.
+    /// Absolute, so it can be applied twice to the same answer.
     fn present(
         &mut self,
         commands: &mut Commands,
@@ -1612,7 +1600,7 @@ fn remesh_dirty(
 ) {
     let dirty: Vec<ChunkPos> = chunks.dirty.drain().collect();
     for cp in dirty {
-        // A chunk with no entity has never been drawn; `stream_chunks` builds it from
+        // A chunk with no entity is not drawn; `stream_chunks` builds it from
         // scratch, and from current voxels, when it comes into view.
         if !chunks.entities.contains_key(&cp) {
             continue;
@@ -2094,8 +2082,7 @@ mod tests {
         ));
     }
 
-    /// A peer may edit at a person's pace, not a machine's: every edit is world state the
-    /// host keeps forever and ships to every future joiner.
+    /// A peer may edit at a person's pace, not a machine's.
     #[test]
     fn a_peer_cannot_edit_faster_than_its_budget() {
         let mut budget = Budget::new(EDIT_RATE, EDIT_BURST);
@@ -2123,6 +2110,10 @@ mod tests {
         assert!(
             !travel.spend(10_000.0),
             "a jump across the map is not a step"
+        );
+        assert!(
+            !travel.spend(f32::NAN),
+            "a jump to nowhere is not one either"
         );
         assert!(travel.spend(TRAVEL_BURST), "an honest sprint is fine");
         assert!(!travel.spend(1.0), "and it is spent");

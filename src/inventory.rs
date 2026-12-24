@@ -125,8 +125,7 @@ impl Inventory {
             .collect()
     }
 
-    /// The whole inventory a host just sent. Absolute, never a delta: a lost or reordered
-    /// update then cannot leave a client's pile drifting from the host's for ever.
+    /// The whole inventory a host just sent.
     pub fn from_contents(contents: impl IntoIterator<Item = (Item, u32)>) -> Inventory {
         let mut inv = Inventory::default();
         for (item, n) in contents {
@@ -166,7 +165,7 @@ pub struct Pocket(pub Inventory);
 
 /// Which item the local player has picked — what the pad last typed.
 ///
-/// Separate from the inventory because you may hold something you have none of: that is
+/// Separate from the inventory because you may pick something you have none of: that is
 /// how you get the rig to show you its recipe and decide to make one.
 #[derive(Resource, Debug, Clone, Copy)]
 pub struct Held(pub Item);

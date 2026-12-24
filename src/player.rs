@@ -47,8 +47,7 @@ const _: () = assert!(SAFE_LANDING_SPEED > JUMP_SPEED);
 ///
 /// Chosen against the world rather than derived from [`Fall::UNAIDED`], which is the mistake
 /// worth naming: terminal speed needs a drop of nearly sixty blocks and nothing in the
-/// terrain is that tall, so a curve pegged there charges a sliver for every fall a child can
-/// really take, and leaves the cushion and the parachute with nothing to save them from.
+/// terrain is that tall.
 pub const WORST_LANDING_SPEED: f32 = 39.5;
 const _: () = assert!(SAFE_LANDING_SPEED < WORST_LANDING_SPEED);
 
@@ -87,8 +86,7 @@ pub const SPAWN_COLUMN: (i32, i32) = (8, 8);
 
 /// How far either way from [`SPAWN_COLUMN`] a player may be set down, in blocks.
 ///
-/// Seven keeps the whole square inside the one chunk [`SPAWN_COLUMN`] sits in, and keeps it
-/// small enough that whoever else is here is on screen the moment you arrive.
+/// Seven keeps the whole square inside the one chunk [`SPAWN_COLUMN`] sits in.
 pub const SPAWN_SCATTER: i32 = 7;
 const _: () = assert!(
     SPAWN_COLUMN.0 - SPAWN_SCATTER >= 0
@@ -112,7 +110,7 @@ const _: () = assert!(MAX_STEP < HALF_WIDTH && HALF_WIDTH < 1.0);
 pub enum Motion {
     Walking {
         /// Horizontal speed comes straight from input every frame, with no acceleration or
-        /// friction to remember, so gravity and jumping are all this carries.
+        /// friction to remember.
         velocity: Vec3,
         grounded: bool,
     },
@@ -129,8 +127,7 @@ pub enum Motion {
 pub enum Condition {
     /// On their feet, with this many of [`MAX_HEALTH`] hearts left. Always above zero.
     Well { health: f32 },
-    /// Flat on their back, with this many seconds of it left. Gravity still has them;
-    /// nothing else does.
+    /// Flat on their back, with this many seconds of it left. Gravity still has them.
     Winded { left: f32 },
 }
 
@@ -215,8 +212,7 @@ pub struct Player {
     pub pos: Vec3,
     /// Radians, right-handed about +Y. 0 looks down -Z.
     pub yaw: f32,
-    /// Radians. `input::PITCH_LIMIT` is what keeps it just shy of straight up/down, where
-    /// the camera basis degenerates.
+    /// Radians. `input::PITCH_LIMIT` is what keeps it just shy of straight up/down.
     pub pitch: f32,
     pub motion: Motion,
     /// Their car: pocketed, parked, or under them. While they are driving, `motion` is not
@@ -290,8 +286,7 @@ pub fn aabb(pos: Vec3) -> (Vec3, Vec3) {
     )
 }
 
-/// Does a block at `pos` overlap the box of a player standing at `actor`? Placing there
-/// would trap them inside the world.
+/// Does a block at `pos` overlap the box of a player standing at `actor`?
 pub fn would_trap(actor: Vec3, pos: BlockPos) -> bool {
     let (min, max) = aabb(actor);
     let b = pos.corner();
@@ -374,10 +369,7 @@ impl Move {
 ///
 /// `pos` must not already be inside a block. A player who is anyway — a peer can place one
 /// on you, since the host checks where it last heard you were — is pushed one
-/// step toward the nearest way out instead of moving: the X/Z snap below resolves an
-/// overlap by moving *backwards* into the block, and from inside one you cannot break your
-/// way out either ([`crate::raycast::cast`] declines to target anything with the eye
-/// inside a block). Being wedged there is otherwise permanent.
+/// step toward a way out instead of moving.
 pub fn move_and_slide(world: &World, mut pos: Vec3, delta: Vec3) -> Move {
     match overlap(world, pos) {
         Overlap::None => {}
@@ -788,8 +780,7 @@ mod tests {
     }
 
     /// The host checks a placement against where it last heard you were, so a peer can
-    /// build a block into you. From inside one, the X/Z snap moves you further in and
-    /// `raycast::cast` refuses to target anything — without a push-out, that is a restart.
+    /// build a block into you.
     #[test]
     fn a_block_placed_inside_you_pushes_you_out() {
         let mut w = floor_world();
@@ -883,8 +874,7 @@ mod tests {
     }
 
     /// The curve is pegged to a fall somebody can really take. Terminal speed needs a drop of
-    /// nearly sixty blocks and the terrain has nothing like it, so a curve pegged there would
-    /// charge a sliver for every real fall — and leave the cushion with nothing to save.
+    /// nearly sixty blocks and the terrain has nothing like it.
     #[test]
     fn the_worst_drop_is_a_cliff_somebody_could_fall_off() {
         assert!(
@@ -1127,7 +1117,7 @@ mod tests {
         assert!(!grounded, "bounced into the air and still standing on it");
 
         // And it converges: a cushion that kept giving back what it took would be a child
-        // bouncing for ever, higher each time.
+        // bouncing for ever.
         frames(&w, &mut p, &Intent::default(), Fall::UNAIDED, 600);
         assert!(
             matches!(p.motion, Motion::Walking { grounded: true, .. }),
@@ -1145,8 +1135,8 @@ mod tests {
         let w = World::new(1, []);
         let start = Vec3::new(8.5, 50.0, 8.5);
         let mut p = walker(start);
-        // Already falling fast when the terrain runs out — a peer who joined mid-drop, and
-        // the only version of this that could cost anything if it were read as a landing.
+        // Already falling fast when the terrain runs out — the only version of this that
+        // could cost anything if it were read as a landing.
         if let Motion::Walking { velocity, .. } = &mut p.motion {
             velocity.y = -WORST_LANDING_SPEED;
         }

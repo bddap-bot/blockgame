@@ -26,9 +26,8 @@ impl RayHit {
 /// Walks `dir` from `origin` for at most `max_dist` blocks, returning the first solid
 /// block hit. `dir` need not be normalized; `max_dist` is measured in world units.
 pub fn cast(world: &World, origin: Vec3, dir: Vec3, max_dist: f32) -> Option<RayHit> {
-    // A NaN loses every comparison in the march (`NaN > x` is false), so `max_dist` would never
-    // end it. `dir` needs no such guard — `normalize_or_zero` already turns a non-finite
-    // direction into the zero below.
+    // A NaN loses every comparison (`NaN > x` is false). `dir` needs no such guard —
+    // `normalize_or_zero` already turns a non-finite direction into the zero below.
     if !origin.is_finite() || !max_dist.is_finite() {
         return None;
     }
@@ -189,7 +188,6 @@ mod tests {
         assert!(!w.solid(hit.adjacent()), "the place target must be empty");
     }
 
-    /// A non-finite origin or reach loses every distance comparison in the march.
     #[test]
     fn non_finite_input_hits_nothing() {
         let mut w = empty_world();

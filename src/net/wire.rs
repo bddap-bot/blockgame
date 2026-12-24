@@ -83,10 +83,8 @@ pub enum Msg {
     Craft { item: Item },
     /// Host → peer: your things, in full.
     ///
-    /// Absolute rather than a delta, and sent only to its owner. Absolute because a lost
-    /// or reordered delta leaves a player's pile permanently wrong; only to its owner
-    /// because nobody else's game reads it — what other players see of your hand is the
-    /// held item on your [`Pose`].
+    /// Absolute rather than a delta, and sent only to its owner because nobody else's game
+    /// reads it — what other players see of your hand is the held item on your [`Pose`].
     Inventory { items: Vec<(Item, u32)> },
 }
 
@@ -105,8 +103,8 @@ const EDIT_LEN: usize = 16;
 ///
 /// [`Msg::WorldPart`] grows with play, but it carries one chunk, which holds at most
 /// [`BLOCKS_PER_CHUNK`] edits — so the ceiling is a fact about the protocol rather than a hope
-/// about how much anyone builds. The assertion below is what keeps it one: a bigger chunk or a
-/// wider block tag fails the build instead of quietly making worlds unjoinable.
+/// about how much anyone builds. The assertion below is what keeps it one: a bigger chunk
+/// fails the build instead of quietly making worlds unjoinable.
 pub const MAX_FRAME_LEN: usize = 1024 * 1024;
 const _: () = assert!(BLOCKS_PER_CHUNK * EDIT_LEN + 64 <= MAX_FRAME_LEN);
 
@@ -281,8 +279,7 @@ mod tests {
         }
     }
 
-    /// Everything that is not a pose is world state: losing one desyncs the world for
-    /// good, so it has to take the reliable path.
+    /// Only a pose can be lost safely, because the next one replaces it.
     #[test]
     fn only_pose_traffic_is_unreliable() {
         for m in one_of_each() {

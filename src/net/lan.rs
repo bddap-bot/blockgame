@@ -31,10 +31,7 @@ const FORGET_AFTER: Duration = Duration::from_secs(5);
 
 /// Where a question is shouted.
 ///
-/// Linux delivers a subnet or limited broadcast to *other* machines only — a socket on
-/// the sending machine never sees its own — so the loopback network's broadcast address
-/// is asked separately. That second entry is what lets a host and a joiner on one
-/// machine find each other, which is how this is tested.
+/// The loopback network's broadcast address is there to reach a host on this machine.
 const SHOUT_AT: [Ipv4Addr; 2] = [Ipv4Addr::BROADCAST, Ipv4Addr::new(127, 255, 255, 255)];
 
 /// Bytes a single question or answer may occupy. One datagram, comfortably inside any

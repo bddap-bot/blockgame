@@ -55,9 +55,7 @@ pub fn tune(mut commands: Commands, mut sources: ResMut<Assets<AudioSource>>) {
 
 /// Sounds whatever the pad struck this frame.
 ///
-/// The pad pushes notes and this drains them, exactly as the rig pushes crafts and the
-/// host drains those: a drawing that owned a speaker would be a drawing that could not be
-/// filmed on a machine without one.
+/// The pad pushes notes and this drains them.
 pub fn play(mut commands: Commands, voice: Res<Voice>, mut pad: ResMut<Pad>) {
     for note in std::mem::take(&mut pad.sounded) {
         commands.spawn((
