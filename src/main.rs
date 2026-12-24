@@ -56,7 +56,7 @@ enum Command {
         #[arg(value_name = "TICKET")]
         ticket: net::PlayerId,
     },
-    /// Render a model to a PNG. Regenerates `docs/spaceman.png` and `docs/car.png`.
+    /// Render a model to a PNG.
     Portrait {
         #[arg(long, default_value = "docs/spaceman.png")]
         out: std::path::PathBuf,

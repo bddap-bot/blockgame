@@ -1,14 +1,13 @@
 //! The hotbar, drawn as the thing you press it with.
 //!
-//! There is no bar. What sits over the world is one picture of what you are holding, and
-//! under it two little d-pads with one arm lit on each — the code that got you there,
-//! which is also the code that gets you back. Press any direction and the whole pad blooms
-//! open: four clusters in a cross, four things in a cross on each cluster, laid out exactly
-//! as [`crate::code`]'s ROSETTE is written. Press a second direction and it shuts on
-//! whatever you landed on.
+//! There is no bar. What sits over the world is one picture of what you are holding, and under
+//! it two little d-pads with one arm lit on each — the code that gets you there. Press any
+//! direction and the whole pad blooms open: four clusters in a cross, four things in a cross on
+//! each cluster, laid out exactly as [`crate::code`]'s ROSETTE is written. Press a second
+//! direction and it shuts on whatever you landed on.
 //!
 //! **Not one word anywhere.** A thing is its picture ([`crate::glyph`]) in its own colour
-//! from the registry; how many you have is a row of notches under it, and more than
+//! from the registry; how many you have is a row of notches under its key, and more than
 //! [`MANY`] is one solid bar, because past a handful the answer a child wants is "lots".
 //! What a thing *does* is not written here either — it is the shape of it, and the rig is
 //! where what it costs is drawn.
@@ -29,7 +28,7 @@ use crate::input::Drum;
 use crate::inventory::{Held, Inventory, Pocket};
 use crate::registry::Item;
 
-/// A key's picture. Everything else on the pad is sized off it.
+/// A key's picture.
 const CELL: f32 = 32.0;
 /// Centre to centre from a cluster's middle out to one of its four keys.
 const KEY_STEP: f32 = 50.0;
@@ -37,7 +36,7 @@ const KEY_STEP: f32 = 50.0;
 const ARM_STEP: f32 = 150.0;
 /// Where the middle of the pad sits while it is open, and where the held thing sits while
 /// it is shut. It moves because the shut pad is a badge at the bottom of the screen and the
-/// open pad is a keyboard in the middle of it, and watching the badge fly into the middle
+/// open pad is a keyboard higher up it, and watching the badge fly into the middle
 /// of the keyboard is what says they are the same object.
 const PAD_AT: Vec2 = Vec2::new(640.0, 552.0);
 const REST_AT: Vec2 = Vec2::new(640.0, 742.0);
@@ -262,7 +261,7 @@ fn cell(out: &mut Vec<Quad>, look: &Look, at: Vec2, item: Item, code: Code, lit:
     notches(out, at + Vec2::new(0.0, CELL * 0.5 + 1.0), item, n, lit);
 }
 
-/// What you are holding, and the two presses that got you there.
+/// What you are holding, and the two presses that get you there.
 fn hub(out: &mut Vec<Quad>, look: &Look) {
     let (held, middle, bloom) = (look.held, look.middle, look.bloom);
     let code = code::of(held);
@@ -371,7 +370,7 @@ fn notches(out: &mut Vec<Quad>, at: Vec2, item: Item, n: u32, lit: f32) {
 
 /// An item's picture, drawn in its own colour inside a square of `size`.
 ///
-/// `dark` is how far toward black the colour is taken — what "you have none of these"
+/// `dark` is how much of the colour's brightness is kept — what "you have none of these"
 /// looks like. `alpha` is how far the whole thing has faded in — what the bloom and the
 /// pushed-aside clusters do. Two knobs rather than one, because they mean different things
 /// and multiplying them together is how a picture ends up drawn in no colour at all.
@@ -460,7 +459,7 @@ pub fn rest(mut pad: ResMut<Pad>) {
     pad.shut();
 }
 
-/// Draws it, from scratch, every frame.
+/// Draws it, from scratch.
 ///
 /// A few hundred coloured rectangles respawned each frame is nothing next to a chunk mesh,
 /// and it is the reason there is no second copy of the pad's state living in the UI tree

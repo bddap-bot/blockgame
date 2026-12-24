@@ -69,7 +69,7 @@ struct Beat(u32, Press);
 /// script that set the held item directly would keep looking correct.
 ///
 /// It is one story in three parts. Type a code out in the world and watch the pad bloom and
-/// shut. Type another, faster, to show that the second one costs exactly what the first
+/// shut. Type another, to show that the second one costs exactly what the first
 /// did however far apart the two things are. Then press craft, and go on typing the *same*
 /// codes at the rig — because that is the whole idea: the pad does not change meaning when
 /// the crafting screen comes up, it steers it.
@@ -83,8 +83,7 @@ fn script() -> Vec<Beat> {
         *at += gap;
     };
 
-    // Out in the world: wood, then the rifle — opposite corners of the pad, both two
-    // presses away.
+    // Out in the world: wood, then the rifle — both two presses away.
     code(&mut beats, &mut at, Item::Wood, 46);
     code(&mut beats, &mut at, Item::Rifle, 44);
     // And the car, which is what we are here to build.
@@ -113,8 +112,7 @@ fn script() -> Vec<Beat> {
     beats
 }
 
-/// How long the script runs, plus a beat to land on. The film is exactly as long as what
-/// it has to show, rather than as long as a number somebody typed on the command line.
+/// How long the script runs, plus a beat to land on.
 pub fn length() -> u32 {
     script().iter().map(|b| b.0).max().unwrap_or(0) + 40
 }
@@ -241,7 +239,7 @@ fn scenery(
             }
         }
     }
-    // A couple of trees, so the horizon is not a lawn.
+    // A few trees, so the horizon is not a lawn.
     for (x, z) in [(-9, -6), (7, -9), (12, -2)] {
         for y in 0..4 {
             commands.spawn((
@@ -363,9 +361,9 @@ fn shoot(mut film: ResMut<Film>, mut commands: Commands, mut exit: MessageWriter
 mod tests {
     use super::*;
 
-    /// The script is a thumb, not a stage direction: every beat is one of the three
-    /// buttons a player has, and no two land on the same frame — a pad that took two keys
-    /// in one frame would be a code typed by nobody.
+    /// The script is a thumb, not a stage direction: every beat is a button a player has, and
+    /// no two land on the same frame — a pad that took two keys in one frame would be a code
+    /// typed by nobody.
     #[test]
     fn the_script_is_something_a_thumb_could_do() {
         let beats = script();

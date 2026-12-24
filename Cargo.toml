@@ -9,7 +9,7 @@ repository = "https://github.com/bddap-bot/blockgame"
 [dependencies]
 # `wav` is off by default and the pad needs it: every code is a two-note tune, and the
 # eight notes are synthesised into wav bytes at startup rather than shipped as files that
-# could go missing or drift out of tune with the pitch the pad is drawn from.
+# could go missing.
 bevy = { version = "0.18", features = ["wav"] }
 iroh = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
@@ -18,8 +18,8 @@ bincode = "1"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 bytes = "1"
-# Copying the join ticket out of the game. `image-data` is off: a clipboard that carries
-# pictures would drag in a whole image stack to move sixty-four characters of hex.
+# Copying the join ticket out of the game. `image-data` is off: all it carries is
+# sixty-four characters of hex.
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 
 # A voxel world is meshing-bound and pointer-chasing-heavy: unoptimized dependency code

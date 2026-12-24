@@ -200,7 +200,7 @@ impl Palette {
 
     /// The unit cube every model in the game is built out of, and the paint to put on
     /// one. Public because [`crate::forge`] builds its silhouettes from part tables like
-    /// the ones here, and a second cube mesh beside this one is a second model pipeline.
+    /// the ones here.
     pub fn cube(&self) -> Handle<Mesh> {
         self.cube.clone()
     }
@@ -255,9 +255,9 @@ pub fn spawn(commands: &mut Commands, palette: &Palette, transform: Transform) -
     Body { root, hand }
 }
 
-/// Spawns one car at `transform` (its underside). The ONE site a car model is created —
-/// the local player's own and every peer's alike, so what you drive and what everybody
-/// else watches you drive is the same table of boxes.
+/// Spawns one car at `transform` (its underside) — the local player's own and every peer's
+/// alike, so what you drive and what everybody else watches you drive is the same table of
+/// boxes.
 pub fn spawn_car(commands: &mut Commands, palette: &Palette, transform: Transform) -> Entity {
     commands
         .spawn((transform, Visibility::Visible))
@@ -265,7 +265,7 @@ pub fn spawn_car(commands: &mut Commands, palette: &Palette, transform: Transfor
         .id()
 }
 
-/// One table of boxes under a parent. The only place a [`Part`] becomes geometry.
+/// One table of boxes under a parent.
 fn build(model: &mut ChildSpawnerCommands, palette: &Palette, parts: &[Part]) {
     for p in parts {
         model.spawn((
@@ -307,7 +307,7 @@ mod tests {
     const REACH_OUT: f32 = 0.45;
 
     /// The model stands on the ground and keeps its head under the ceiling: vertically it
-    /// is exactly the collision box, so an avatar never sinks into the floor or pokes
+    /// fits the collision box, so an avatar never sinks into the floor or pokes
     /// through the block above the player it draws.
     ///
     /// Sideways it is *wider* than the box, deliberately. The arms are held clear of the

@@ -1,4 +1,4 @@
-//! The crosshair, and the one line the game ever says.
+//! The crosshair, and a one-line notice.
 //!
 //! Nothing sits permanently at the top of the screen. A status plate lived up there once,
 //! carrying the host's 64-character join ticket; it is the first thing you see across a
@@ -45,7 +45,7 @@ pub struct NoticeText;
 /// arm's length, twice.
 const NOTICE_SECONDS: f32 = 9.0;
 
-/// A line the game says to the player once — where the join ticket went, mostly — and
+/// A line the game says to the player once — where the join ticket went — and
 /// then stops saying.
 ///
 /// Timed rather than dismissed: the player who pressed share is on their way back to the
@@ -144,9 +144,8 @@ fn ui_scale(rows: f32) -> Option<f32> {
 /// Sets a label, and only when it actually reads differently.
 ///
 /// Assigning through the `Mut` marks the text changed whatever it says, and changed text
-/// is re-shaped and re-laid-out. None of these lines change on most frames, so writing
-/// them unconditionally is a text layout of the whole HUD, sixty times a second, to
-/// produce the same pixels.
+/// is re-shaped and re-laid-out. The line does not change on most frames, so writing it
+/// unconditionally is a text layout every frame to produce the same pixels.
 fn write(text: &mut Mut<Text>, line: String) {
     if text.0 != line {
         text.0 = line;

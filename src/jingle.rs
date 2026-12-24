@@ -4,8 +4,7 @@
 //! one for the key press. They are built out of arithmetic at startup because that is the
 //! smaller thing to keep true — a folder of eight sound files is eight files that can go
 //! missing, be recorded at different volumes, or drift out of tune with
-//! [`Dir::hz`](crate::code::Dir::hz), and none of that is possible when the pitch the pad
-//! is drawn from is the pitch that gets played.
+//! [`Dir::hz`](crate::code::Dir::hz).
 //!
 //! The tone is a pluck: a fast attack, an exponential decay, and one octave of overtone on
 //! top so it reads as an instrument rather than a beep. Short on purpose — a code is two

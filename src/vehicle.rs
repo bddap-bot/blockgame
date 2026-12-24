@@ -301,8 +301,8 @@ mod tests {
     use crate::registry::Block;
     use crate::world::{CHUNK_SIZE, ChunkPos};
 
-    /// Well above anything worldgen makes, so the test floor is the only thing a car can
-    /// ever find under it and no hill or tree has to be cleared out of the way.
+    /// Above anything worldgen makes in the test world, so the test floor is the only thing
+    /// a car can ever find under it.
     const FLOOR: i32 = 60;
     /// Chunks of floor in every direction from the origin: enough road either way to get a
     /// car to [`TOP_SPEED`] and still be inside the generated world.

@@ -30,8 +30,8 @@ pub const KEYS: usize = 4;
 
 /// One press of the pad.
 ///
-/// Ordered as it is drawn and as it sounds: this is the order [`ROSETTE`]'s rows and
-/// columns are in, so a row of the table below is what a player sees on the screen.
+/// Ordered as it is drawn: this is the order [`ROSETTE`]'s rows and columns are in, so a row of
+/// the table below is what a player sees on the screen.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Dir {
     Left,

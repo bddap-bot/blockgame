@@ -2,8 +2,8 @@
 //!
 //! Two tables, and every piece of content in the game is a row in one of them.
 //!
-//! [`Block`] is every voxel kind, and [`Block::def`] is the table behind it: colour and
-//! solidity. [`Item`] is everything a player can *hold*, and [`Item::def`] is the table
+//! [`Block`] is every voxel kind, and [`Block::def`] is the table behind it: colour, solidity
+//! and bounce. [`Item`] is everything a player can *hold*, and [`Item::def`] is the table
 //! behind that one: name, what class of thing it is, and what it costs to make.
 //!
 //! Only items have names, because only items are ever spoken about — a voxel is drawn, and
@@ -191,15 +191,15 @@ impl Use {
 /// What wearing a thing does to a fall — the behaviour dimension of the equippables, and
 /// the exact counterpart of [`Use`] for the tools.
 ///
-/// A row of numbers rather than a family of kinds, for the same reason [`Use`] is one:
-/// every fall is the same act, and a parachute only makes it *slower* and *steerable*. The
-/// one path through gravity reads these two floats and has no parachute-shaped branch in
-/// it, which is also what makes the terminal speed of an ordinary fall a row here —
-/// [`Fall::UNAIDED`] — rather than a constant beside the gravity that produces it.
+/// A row of numbers rather than a family of kinds, for the same reason [`Use`] is one: every
+/// fall is the same act, and a parachute only makes it *slower* and *steerable*. A player's
+/// fall reads these two floats and has no parachute-shaped branch in it, which is also what
+/// makes the terminal speed of an ordinary fall a row here — [`Fall::UNAIDED`] — rather than a
+/// constant beside the gravity that produces it.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Fall {
     /// Fastest a fall gets, in blocks per second. What you hit the ground at, and so —
-    /// through [`crate::player::fall_damage`] — how much a landing hurts.
+    /// through [`crate::player::land`] — how much a landing hurts.
     pub max_speed: f32,
     /// What the stick is worth on the way down, as a multiple of the speed the same stick
     /// buys on the ground. One is ordinary air control; more is a canopy you can steer.
@@ -279,7 +279,7 @@ struct ItemDef {
 const GATHERED: &[(Item, u32)] = &[];
 
 impl Item {
-    /// Every item, in wire order. `all_lists_every_item` is what keeps it complete.
+    /// Every item, in wire order.
     pub const ALL: &'static [Item] = &[
         Item::Grass,
         Item::Dirt,
@@ -449,7 +449,7 @@ impl Item {
     }
 
     /// How its holder falls while this is in hand. Everything that is not an equippable
-    /// falls like a person holding nothing, which is what makes gravity one path.
+    /// falls like a person holding nothing, which is what makes a player's fall one path.
     pub fn falling(self) -> Fall {
         match self.class() {
             Class::Equippable { falling, .. } => falling,
@@ -537,10 +537,9 @@ mod tests {
         }
     }
 
-    /// [`Item::ALL`] is the array an inventory is and the list every surface draws from —
-    /// indexed by [`Item::index`], which is the `as` discriminant. An item missing from
-    /// the list is an item nobody can hold; one listed out of order indexes somebody
-    /// else's pile.
+    /// [`Item::ALL`] is the array an inventory is — indexed by [`Item::index`], which is the
+    /// `as` discriminant. An item missing from the list has no pile; one listed out of order
+    /// indexes somebody else's pile.
     #[test]
     fn items_are_declaration_order() {
         for (i, item) in Item::ALL.iter().enumerate() {
@@ -548,9 +547,8 @@ mod tests {
         }
     }
 
-    /// The other half: every variant is *in* the list. The `match` is what enforces it —
-    /// a new variant stops this compiling, and the count below then fails until the
-    /// variant reaches [`Item::ALL`] too.
+    /// The other half: every variant is *in* the list. A new variant stops the `match`
+    /// compiling, which is the reminder to add it to [`Item::ALL`].
     #[test]
     fn all_lists_every_item() {
         for item in Item::ALL {
@@ -734,8 +732,8 @@ mod tests {
     }
 
     /// Every voxel kind there is — what the rules that must hold of *all* of them are checked
-    /// against. The `match` is what keeps it complete: a new variant stops this compiling, so
-    /// it cannot be added without joining those rules.
+    /// against. A new variant stops the `match` compiling, which is the reminder to add it to
+    /// the list.
     fn every_block() -> [Block; 9] {
         let all = [
             Block::Air,
@@ -766,7 +764,7 @@ mod tests {
 
     /// A block that gave back everything it took would be a child bouncing on a cushion for
     /// ever, higher each time. A fraction of what it took is a trampoline; all of it is a
-    /// bug — checked over every block, so the tenth cannot slip past.
+    /// bug — checked over every block.
     #[test]
     fn nothing_bounces_higher_than_it_fell() {
         for block in every_block() {
@@ -792,9 +790,6 @@ mod tests {
         assert_eq!(soft, vec![Item::Cushion, Item::Parachute]);
     }
 
-    /// The scope has to survive the struct-update the tool rows are written with: a
-    /// `..BARE_HAND` under the wrong field is a rifle that reaches 64 blocks and shows you
-    /// none of it.
     #[test]
     fn the_scope_narrows_the_view() {
         assert!(Item::Rifle.using().zoom > 2.0);

@@ -8,8 +8,7 @@
 //!
 //! Ask-and-answer rather than a periodic beacon. A host binds [`PORT`] and answers; a
 //! player at the join menu asks from a port of its own. That way exactly one socket per
-//! machine wants the well-known port, a list appears the moment the menu opens instead
-//! of one beacon-interval later, and a host nobody is looking for says nothing at all.
+//! machine wants the well-known port, and a host nobody is looking for says nothing at all.
 
 use anyhow::{Context, Result};
 use iroh::{EndpointAddr, TransportAddr};
@@ -141,8 +140,7 @@ impl Beacon {
 pub struct Search {
     sock: UdpSocket,
     port: u16,
-    /// Keyed by host so two answers from one host — the LAN broadcast and the loopback
-    /// one both reach a host on this machine — are one entry in the list.
+    /// Keyed by host so two answers from one host are one entry in the list.
     seen: HashMap<PlayerId, (Game, Instant)>,
 }
 

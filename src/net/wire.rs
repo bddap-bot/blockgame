@@ -74,14 +74,12 @@ pub enum Msg {
     /// Host → peer: everybody who is in this world, the host included.
     ///
     /// The whole set rather than a join or a leave, because the pose stream beside it is
-    /// unordered against this one and unreliable: a departure sent as a delta can be
-    /// overtaken by a pose the host relayed an instant earlier, and the avatar that pose
-    /// puts back is never removed again. A set can only ever be applied to the same
+    /// unordered against this one and unreliable. A set can only ever be applied to the same
     /// answer, however it races with the poses — and it is also what a joiner needs, so
     /// there is one message for "who is here" rather than one per change plus a roster.
     Present { ids: Vec<PlayerId> },
-    /// Peer → host: "make me one of these". The host owns every inventory, so a craft is
-    /// asked for exactly as an edit is, and answered with an [`Msg::Inventory`].
+    /// Peer → host: "make me one of these". The host owns every inventory, so a craft is asked
+    /// for exactly as an edit is, and answered with an [`Msg::Inventory`] if it succeeds.
     Craft { item: Item },
     /// Host → peer: your things, in full.
     ///
@@ -105,11 +103,10 @@ const EDIT_LEN: usize = 16;
 
 /// Ceiling on a single stream frame.
 ///
-/// [`Msg::WorldPart`] is the only message that grows with play, and it carries one chunk,
-/// which holds at most [`BLOCKS_PER_CHUNK`] edits — so the ceiling is a fact about the
-/// protocol rather than a hope about how much anyone builds. The assertion below is what
-/// keeps it one: a bigger chunk or a wider block tag fails the build instead of quietly
-/// making worlds unjoinable.
+/// [`Msg::WorldPart`] grows with play, but it carries one chunk, which holds at most
+/// [`BLOCKS_PER_CHUNK`] edits — so the ceiling is a fact about the protocol rather than a hope
+/// about how much anyone builds. The assertion below is what keeps it one: a bigger chunk or a
+/// wider block tag fails the build instead of quietly making worlds unjoinable.
 pub const MAX_FRAME_LEN: usize = 1024 * 1024;
 const _: () = assert!(BLOCKS_PER_CHUNK * EDIT_LEN + 64 <= MAX_FRAME_LEN);
 
@@ -197,8 +194,8 @@ mod tests {
         }
     }
 
-    /// One of every message there is. The `match` is what keeps it complete: a new variant
-    /// stops compiling here, so it cannot be added without joining every test below.
+    /// One of every message there is. A new variant stops the `match` compiling, which is the
+    /// reminder to add it to the list.
     fn one_of_each() -> Vec<Msg> {
         let id = some_id();
         let all = vec![
@@ -316,7 +313,7 @@ mod tests {
         );
     }
 
-    /// The other message that grows with the world: one id per player, and a host holds
+    /// [`Msg::Present`] grows with the players: one id each, and a host holds
     /// at most [`crate::net::MAX_INBOUND_LINKS`] links plus itself. A full house has to fit a
     /// frame — a set that cannot be sent is a world nobody can be told who is in.
     #[test]
@@ -380,7 +377,7 @@ mod tests {
         assert!(!decode::<Msg>(&frame[LEN_PREFIX..]).unwrap().via_datagram());
     }
 
-    /// The header is a peer's unverified claim, and the reader sizes its buffer from it.
+    /// The header is a peer's unverified claim.
     #[test]
     fn an_oversized_frame_header_is_refused() {
         assert!(frame_len((MAX_FRAME_LEN as u32).to_le_bytes()).is_ok());

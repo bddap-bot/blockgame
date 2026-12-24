@@ -82,15 +82,13 @@ const _: () = assert!(WINDED_TIME <= 5.0);
 pub const BOUNCE_FLOOR: f32 = 3.0;
 const _: () = assert!(BOUNCE_FLOOR < JUMP_SPEED);
 
-/// The column the world spawns everybody over. One pair of coordinates, so "where is spawn"
-/// has a single answer.
+/// The middle of the square of columns the world spawns everybody over.
 pub const SPAWN_COLUMN: (i32, i32) = (8, 8);
 
 /// How far either way from [`SPAWN_COLUMN`] a player may be set down, in blocks.
 ///
-/// Seven keeps the whole square inside the one chunk [`SPAWN_COLUMN`] sits in — the chunk
-/// everybody has generated before they are put anywhere — and keeps it small enough that
-/// whoever else is here is on screen the moment you arrive.
+/// Seven keeps the whole square inside the one chunk [`SPAWN_COLUMN`] sits in, and keeps it
+/// small enough that whoever else is here is on screen the moment you arrive.
 pub const SPAWN_SCATTER: i32 = 7;
 const _: () = assert!(
     SPAWN_COLUMN.0 - SPAWN_SCATTER >= 0
@@ -139,7 +137,7 @@ pub enum Condition {
 impl Condition {
     pub const WHOLE: Condition = Condition::Well { health: MAX_HEALTH };
 
-    /// Can they walk, jump, or take off? The one question the movement code asks.
+    /// Can they walk, jump, or take off?
     pub fn on_their_feet(self) -> bool {
         matches!(self, Condition::Well { .. })
     }
@@ -192,7 +190,7 @@ pub struct Landing {
 /// at once.
 ///
 /// Takes the block itself and not an `Option` of one on purpose. [`move_and_slide`] reports
-/// blocked-on-every-axis both for a landing and for a move it could not evaluate at all —
+/// blocked-downwards both for a landing and for a move it could not evaluate at all —
 /// being pushed out of a block somebody built into you, or waiting on terrain nobody has
 /// generated — and a caller that let the second reach here would charge a child a whole
 /// player's health for touching nothing.
@@ -235,8 +233,6 @@ impl Player {
             pos,
             yaw: 0.0,
             pitch: 0.0,
-            // Spawning in flight means a peer whose terrain hasn't generated yet doesn't
-            // fall through the hole and out of the world.
             motion: Motion::Flying,
             // You start with nothing, a car included: it has to be dug up and built first.
             ride: Ride::Pocketed,
@@ -395,10 +391,10 @@ pub fn move_and_slide(world: &World, mut pos: Vec3, delta: Vec3) -> Move {
                 ground: None,
             };
         }
-        // Ungenerated terrain is nothing to be pushed out of, and there is nowhere known
-        // to move to. Hold still until the chunk arrives — this is every spawn's and every
-        // joiner's first frames, and being flung by a snap against a block that may not
-        // even be there is worse than waiting.
+        // Ungenerated terrain is nothing to be pushed out of, and there is nowhere known to
+        // move to. Hold still until the chunk arrives — this is where every spawn starts, and
+        // being flung by a snap against a block that may not even be there is worse than
+        // waiting.
         Overlap::Unknown => {
             return Move {
                 pos,
@@ -778,9 +774,9 @@ mod tests {
         );
     }
 
-    /// A fresh spawn — and every joining peer — exists for a few frames before its chunk
-    /// does. Unloaded terrain blocks movement, but it must not be *snapped* against: there
-    /// is no block there to land on or be shoved out of.
+    /// A fresh spawn — and every joining peer — exists before its chunk does. Unloaded terrain
+    /// blocks movement, but it must not be *snapped* against: there is no block there to land
+    /// on or be shoved out of.
     #[test]
     fn a_player_over_ungenerated_terrain_waits_where_it_is() {
         let w = World::new(1, []);
@@ -1141,10 +1137,9 @@ mod tests {
         );
     }
 
-    /// [`move_and_slide`] reports blocked-on-everything both for a landing and for a move it
-    /// could not evaluate. Reading the second as a landing on bare rock charges a child a
-    /// whole player's health for touching terrain nobody has generated yet — which is every
-    /// joining peer's first seconds.
+    /// [`move_and_slide`] reports blocked-downwards both for a landing and for a move it could
+    /// not evaluate. Reading the second as a landing on bare rock charges a child a whole
+    /// player's health for touching terrain nobody has generated yet.
     #[test]
     fn waiting_for_terrain_is_not_a_fall_you_can_be_hurt_by() {
         let w = World::new(1, []);

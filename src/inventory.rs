@@ -80,10 +80,9 @@ impl Inventory {
     /// What is actually in this player's hand: the item they have selected, or nothing if
     /// they have none of it.
     ///
-    /// Selection is a cursor over the whole registry — pointing at a car is how you read
-    /// what a car costs — so pointing at one is not holding one. Everything that asks
-    /// "what are they holding" asks here: the model in their hand, and the behaviour of
-    /// the use button, must agree.
+    /// Selection is a cursor over the whole registry — pointing at a car is how you read what a
+    /// car costs — so pointing at one is not holding one. The model in their hand and the
+    /// behaviour of the use button both ask here, because they must agree.
     pub fn in_hand(&self, selected: Item) -> Option<Item> {
         Some(selected).filter(|item| self.count(*item) > 0)
     }
@@ -141,8 +140,8 @@ impl Inventory {
 ///
 /// On the host that is everybody's, because the host is the one whose word decides what
 /// anybody has — its own included, at its own id, so the single-player case is not a
-/// second path. On a peer it holds exactly one entry: its own, as the host last stated
-/// it. Either way "what do I have" is the same lookup.
+/// second path. On a peer it holds only its own, as the host last stated it.
+/// Either way "what do I have" is the same lookup.
 #[derive(Resource, Default)]
 pub struct Inventories(pub HashMap<PlayerId, Inventory>);
 
@@ -154,12 +153,12 @@ impl Inventories {
     }
 }
 
-/// The local player's pile, as its owner last stated it — the one picture every surface
+/// The local player's pile, as the host last stated it — the one picture every surface
 /// draws.
 ///
 /// A copy rather than a borrow of the authoritative [`Inventories`]: the pad and the rig
 /// are pictures of somebody's things and never the record of them, and one-way means a
-/// drawing bug can never become a pile bug. The game refreshes it each frame; the film
+/// drawing bug can never become a pile bug. The game refreshes it; the film
 /// writes it directly, which is how the same two surfaces can be driven with no host and
 /// no network anywhere in the picture.
 #[derive(Resource, Default)]

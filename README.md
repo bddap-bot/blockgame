@@ -32,15 +32,16 @@ Then:
 nix-shell --run 'cargo run --release -- join <TICKET>'
 ```
 
-The LAN list is discovery and nothing more — a name and an address, shouted over UDP
-broadcast and answered. What happens next is the same iroh connection a ticket makes.
+The LAN list is discovery and nothing more — a question shouted over UDP broadcast,
+answered with a name and an address. What happens next is the same iroh connection a
+ticket makes.
 
-There is no separate server. Running `blockgame` on its own *is* hosting a world with
+There is no separate server. Starting a new world *is* hosting a world with
 nobody else in it, so "single player" and "multiplayer" are the same program on the same
 code path.
 
 `--seed 12345` picks a specific world. Without it you get a new one every launch. A
-joining player ignores their own seed and gets the host's world.
+joining player gets the host's world.
 
 ## Controls
 
@@ -67,7 +68,7 @@ Quitting is a row on the pause menu, along with sharing the join ticket. It used
 `Select`+`Start` chord, which nobody who had not read the source could find.
 
 In the car the left stick is the whole of it: forward and back is the throttle, left and
-right is the steering. Everything else works from the seat.
+right is the steering.
 
 You start in the air, flying, with nothing. Press `F` to drop into walking, then break
 something — it is yours.
@@ -96,16 +97,15 @@ sixteen, the game holds fourteen things, and none of them is further away than a
 ![the pad open, four clusters in a cross with the forest cluster lit](docs/hotbar.png)
 
 The rest of the time it is a badge in the bottom of the screen: the picture of what is in
-your hand, and under it two little d-pads with one arm lit on each — the code that got it,
-which is the code that gets it back. Nothing on any of it is written. A thing is its
-picture in its own colour, and how many you have is a row of notches under it, up to a
-handful and then one solid bar.
+your hand, and under it two little d-pads with one arm lit on each — the code that
+gets it. Nothing on any of it is written. A thing is its picture in its own colour, and
+how many you have is a row of notches under its key, up to a handful and then one solid
+bar.
 
 **Every key is a note too.** Down is the lowest and up is the highest, left sits under
 right, and the first press sounds an octave below the second — so each of the sixteen keys
 has its own two-note tune, and a practised thumb hears what it picked before the eyes get
-back to it. The eight notes are arithmetic, not files: the pitch that is played comes out
-of the same table the pad is drawn from.
+back to it. The eight notes are arithmetic, not files.
 
 ## Making things
 
@@ -221,7 +221,7 @@ puts him at the wheel, which is how the seat above got checked.
 | `src/hotbar.rs`     | the pad: the code keyboard, drawn without words                  |
 | `src/glyph.rs`      | what every thing looks like, as a handful of rectangles          |
 | `src/jingle.rs`     | the eight notes a code is made of, synthesised at startup        |
-| `src/hud.rs`        | the crosshair, and the one line the game ever says               |
+| `src/hud.rs`        | the crosshair, and a one-line notice                             |
 | `src/forge.rs`      | **the crafting rig** — the recipe graph, drawn without words     |
 | `src/film.rs`       | `film`: the pad and the rig, driven by a script, one PNG a frame |
 | `src/world.rs`      | chunk storage and seed-deterministic terrain                     |
@@ -231,7 +231,7 @@ puts him at the wheel, which is how the seat above got checked.
 | `src/raycast.rs`    | what you're looking at                                           |
 | `src/avatar.rs`     | **the models** — the spaceman and the car, tables of boxes       |
 | `src/portrait.rs`   | `blockgame portrait` — renders those models to `docs/`           |
-| `src/input.rs`      | keyboard/mouse/gamepad → one `Intent`                            |
+| `src/input.rs`      | keyboard, mouse and gamepad, read as one                         |
 | `src/net/`          | the iroh message bus and wire format                             |
 | `src/game.rs`       | the Bevy app that wires the above together                       |
 
@@ -242,8 +242,8 @@ like to break this block") and only applies what the host sends back, so there i
 world and it can't drift.
 
 **Terrain is a pure function of the seed.** Joining ships a `u64` and the list of blocks
-anyone has changed since — never chunk data. Break something, and the only thing that
-travels is which block, and what it became.
+anyone has changed since — never chunk data. Break something, and what travels is which
+block, and what it became.
 
 ## Adding things
 

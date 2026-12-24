@@ -64,9 +64,9 @@ impl Panel {
         Panel(root)
     }
 
-    /// Replaces everything in the panel. Rebuilding beats patching at this size: a list
-    /// of at most a handful of rows costs nothing to respawn, and there is then no way
-    /// for what is on the screen to disagree with the [`View`] it came from.
+    /// Replaces everything in the panel. Rebuilding beats patching at this size: a short list
+    /// costs nothing to respawn, and there is then no way for what is on the screen to disagree
+    /// with the [`View`] it came from.
     pub fn draw(&self, commands: &mut Commands, view: &View) {
         commands.entity(self.0).despawn_children();
         commands.entity(self.0).with_children(|ui| {

@@ -22,7 +22,7 @@ pub struct Part {
     pub y: f32,
     pub w: f32,
     pub h: f32,
-    /// Corner radius, as a fraction of the part's shorter side. `0.0` is a square corner
+    /// Corner radius, as a fraction of half the part's shorter side. `0.0` is a square corner
     /// and `1.0` is as round as the shape goes — a circle, on a square part.
     pub round: f32,
     /// What to do to the item's colour. `1.0` is the colour itself; below darkens toward
@@ -53,7 +53,7 @@ const CUBE: [Part; 3] = [
     p(0.64, 0.32, 0.24, 0.54, 0.04, 0.62),
 ];
 
-/// Plain ground, and the thing a child digs first.
+/// Plain ground.
 const DIRT: &[Part] = &[
     CUBE[0],
     CUBE[1],
@@ -119,9 +119,8 @@ const CUSHION: &[Part] = &[
     p(0.45, 0.46, 0.10, 0.10, 1.0, 0.65),
 ];
 
-/// A spike, not a tee. The round head is barely wider than the shank and the point is
-/// long, so that at the size the code pad draws it, it is unmistakably smaller and pointier
-/// than the hammer.
+/// A spike, not a tee. The round head is small and the point is long, so that at the size the
+/// code pad draws it, it is unmistakably smaller and pointier than the hammer.
 const NAIL: &[Part] = &[
     p(0.38, 0.09, 0.24, 0.13, 1.0, 1.40),
     p(0.44, 0.20, 0.12, 0.38, 0.1, 1.0),

@@ -3,9 +3,9 @@
 //!
 //! [`Role`] is consulted only where authority differs: [`authorized`] (whose word counts),
 //! [`submit_edit`] and [`submit_forge_crafts`] (who may change the world and who may spend a
-//! pile), [`net_receive`] (who relays), and [`enter_world`] (which of the two the player is
-//! told they are). Everything else here is role-blind, which is what "single player is
-//! multiplayer with zero peers" has to mean if it is going to stay true.
+//! pile), [`net_receive`] (who relays), and [`enter_world`] (who has a ticket to print).
+//! Everything else here is role-blind, which is what "single player is multiplayer with zero
+//! peers" has to mean if it is going to stay true.
 
 use bevy::input::InputSystems;
 use bevy::prelude::*;
@@ -42,7 +42,7 @@ const VIEW_RADIUS: i32 = 8;
 const LOAD_BUDGET: usize = 6;
 /// Chunk meshes built per frame — the expensive half.
 const MESH_BUDGET: usize = 3;
-/// Chunks are dropped further out than they are meshed, so a meshed chunk always has its
+/// Chunks are dropped further out than they are meshed, so a chunk being meshed has its
 /// neighbours loaded to cull its seams against.
 const UNLOAD_RADIUS: i32 = VIEW_RADIUS + 2;
 const _: () = assert!(UNLOAD_RADIUS > VIEW_RADIUS);
@@ -425,7 +425,7 @@ fn enter_world(mut commands: Commands, mut booted: NonSendMut<Booted>) {
 struct Beacon(lan::Beacon);
 
 /// Tells anybody at a join menu on this network where to find this world. A frame's
-/// worth of non-blocking socket reads, and nothing at all when nobody is asking.
+/// worth of non-blocking socket reads.
 fn answer_join_questions(beacon: Option<Res<Beacon>>, session: NonSend<Session>) {
     if let Some(beacon) = beacon {
         beacon.0.answer(&session.addr());
@@ -462,8 +462,7 @@ fn setup(
             far: 1200.0,
             ..default()
         }),
-        // Ambient light is per-camera in bevy 0.18; without it every face the sun doesn't
-        // reach goes pitch black.
+        // What lights the faces the sun doesn't reach.
         AmbientLight {
             color: Color::WHITE,
             brightness: 420.0,
@@ -517,8 +516,7 @@ fn apply_intent(
 
     p.pitch = (p.pitch + intent.look.y).clamp(-PITCH_LIMIT, PITCH_LIMIT);
 
-    // Getting better happens whatever they are doing, and above the driving branch on
-    // purpose: a winded child sitting in their car would otherwise never get up.
+    // Getting better happens whatever they are doing.
     p.condition.recover(dt);
 
     // Driving is the whole of movement while you are in a car: the car is what moves, the
@@ -718,7 +716,7 @@ fn edit_is_legal(
 }
 
 /// The host's half of an edit: apply a request if the rules allow it, and say whether
-/// the world changed — which is exactly when the host announces it.
+/// it was applied — which is exactly when the host announces it.
 ///
 /// This is also where a block becomes a thing you own and back again. Placing spends the
 /// item; breaking gathers whatever was standing there. One function, so the world and the
@@ -884,9 +882,8 @@ fn mark_dirty(chunks: &mut Chunks, pos: BlockPos) {
     }
 }
 
-/// The block a use is chewed down to before it goes, drawn as the highlight shrinking. A
-/// block that visibly disappears as you work at it is the only thing on screen that says a
-/// drill is faster than a fist.
+/// How much of the highlight is gone by the time the block goes. The highlight shrinking as
+/// you work is what says a drill is faster than a fist.
 const DUG_SCALE: f32 = 0.45;
 
 #[allow(clippy::too_many_arguments)]
@@ -1337,9 +1334,7 @@ fn net_receive(
 /// false, and the car simply does not exist for anybody else.
 ///
 /// *Where* the car is stays the driver's word — the same standing as where their own feet
-/// are, and for the same reason: it is continuous motion nobody else simulates. What keeps
-/// that honest is that a driver's feet are in the car, and feet are what
-/// [`TRAVEL_RATE`] bites on.
+/// are, and for the same reason: it is continuous motion nobody else simulates.
 fn vouched(pose: Pose, owner: &Inventory) -> Pose {
     Pose {
         car: pose.car.filter(|_| owner.count(Item::Car) > 0),
@@ -1507,7 +1502,7 @@ fn net_send_pose(
     held: Res<Held>,
     inventories: Res<Inventories>,
 ) {
-    // What is in the hand, not what the cursor is on: the same question the use button
+    // What is in the hand, not what the pad points at: the same question the use button
     // asks, so the cube everyone else sees is the thing that just broke their wall.
     let holding = inventories.of(session.me()).in_hand(held.0);
     session.send(
@@ -1831,7 +1826,7 @@ mod tests {
 
     /// Nobody may be walled in — not just the person placing the block. Checking only the
     /// placer's own box left "build into the player standing next to you" open, and a
-    /// player inside a block cannot walk out of it or break their way out.
+    /// player inside a block cannot break their way out.
     #[test]
     fn a_block_may_not_be_placed_inside_another_player() {
         let (mut world, mut chunks, feet, surface) = standing_in_a_loaded_world();
@@ -1878,7 +1873,7 @@ mod tests {
             "broke the floor of a world the host had not looked at"
         );
 
-        // ... and the ground next to it is not empty space to build into, either.
+        // ... and the ground above it is not empty space to build into, either.
         let ground = BlockPos::new(floor.x, world.ground_height(floor.x, floor.z), floor.z);
         let feet = ground.center() + Vec3::Y * 1.0;
         assert!(!apply_alone(
@@ -2134,7 +2129,7 @@ mod tests {
         travel.refill(1.0);
         assert!(
             travel.spend(TRAVEL_RATE) && !travel.spend(1.0),
-            "a second of standing still buys a second of flying"
+            "a second of standing still buys a second's allowance"
         );
     }
 

@@ -1,9 +1,8 @@
-//! Input: keyboard + mouse and gamepad, folded into one [`Intent`].
+//! Input: keyboard + mouse and gamepad, read as one.
 //!
 //! The Steam Deck is the primary target, so the gamepad path is not a courtesy — it is
 //! the main one, and every action including quitting is reachable without a keyboard.
-//! Everything downstream reads [`Intent`] and never asks which device the player used, so
-//! remapping is a change to [`KEYS`] / [`PAD`] and nothing else.
+//! Nothing downstream asks which device the player used.
 
 use crate::code::Dir;
 use bevy::input::mouse::AccumulatedMouseMotion;
@@ -30,7 +29,7 @@ pub struct KeyBinds {
     pub descend: KeyCode,
     pub toggle_fly: KeyCode,
     /// Opens the pause menu, which is where quitting and sharing the world's ticket
-    /// live. There is no key that quits outright: an unconfirmed quit is a lost world.
+    /// live. There is no key that quits a world outright: an unconfirmed quit is a lost world.
     pub pause: KeyCode,
     /// Held down to swing, drill or fire — see [`crate::registry::Use`]. Held rather than
     /// tapped because breaking a block takes time now, and how long it takes is the whole
@@ -40,7 +39,7 @@ pub struct KeyBinds {
     pub place_block: MouseButton,
     /// Opens the crafting rig, and makes one inside it.
     pub craft: KeyCode,
-    /// Gets into the car in front of you, and back out of it again.
+    /// Gets into your car when it is near, and back out of it again.
     pub ride: KeyCode,
     /// The four keys a code is typed on, in [`Dir::ALL`] order. There is no row of number
     /// keys any more: a number key reaches nine cells and then stops, and what replaced it
@@ -161,11 +160,9 @@ pub struct MenuIntent {
 
 /// The d-pad, read on its own.
 ///
-/// Not folded into [`Intent`] with the walking and the shooting, because the pad is the one
-/// control that means the same thing in every state the game has: in the world it picks
-/// what you hold, inside the crafting rig it picks what the rig is showing, and it is the
-/// same two presses either way. One resource, gathered once, and no state gets to decide
-/// that left means something else today.
+/// Not folded into [`Intent`] with the walking and the shooting, because it goes on
+/// working inside the crafting rig: in the world it picks what you hold, inside the rig it
+/// picks what the rig is showing, and it is the same two presses either way.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct Drum {
     pub press: Option<Dir>,
@@ -285,9 +282,8 @@ pub fn gather_menu_intent(
 /// The pad, typed. One press a frame at most: a code is a rhythm, and two directions
 /// reported in the same frame is one of them lost.
 ///
-/// Read every frame in every state, which is what makes the code mean one thing
-/// everywhere. What acts on it is [`crate::hotbar::drum`], and that runs only where a
-/// selection makes sense.
+/// Read every frame in every state. What acts on it is [`crate::hotbar::drum`], and that runs
+/// only where a selection makes sense.
 pub fn gather_drum(keys: Res<ButtonInput<KeyCode>>, pads: Query<&Gamepad>, mut drum: ResMut<Drum>) {
     drum.press = Dir::ALL.into_iter().find(|dir| {
         keys.just_pressed(KEYS.dpad[dir.index()]) || tapped(&pads, PAD.dpad[dir.index()])

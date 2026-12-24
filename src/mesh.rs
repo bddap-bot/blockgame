@@ -62,8 +62,7 @@ const FACES: [Face; 6] = [
 pub enum ChunkMesh {
     /// Geometry for the renderer.
     Ready(Mesh),
-    /// Nothing visible in this chunk. An empty mesh is an entity and a draw call for
-    /// nothing, so it gets neither.
+    /// Nothing visible in this chunk, so nothing to draw.
     Empty,
     /// Not meshable yet: this chunk, or one of the four it shares a seam with, is not
     /// loaded. Ask again once they are.

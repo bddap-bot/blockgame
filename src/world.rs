@@ -18,7 +18,7 @@ pub const CHUNK_SIZE: i32 = 16;
 pub const WORLD_HEIGHT: i32 = 96;
 
 /// Blocks in one chunk. Also the ceiling on a chunk's edit overlay — one edit per block —
-/// which is what bounds the size of a world transfer (see [`crate::net::wire`]).
+/// which is what bounds one part of a world transfer (see [`crate::net::wire`]).
 pub const BLOCKS_PER_CHUNK: usize = (CHUNK_SIZE * WORLD_HEIGHT * CHUNK_SIZE) as usize;
 
 /// A block coordinate in world space. `y` is up.
@@ -132,7 +132,7 @@ impl Chunk {
 /// How one block differs from what worldgen put there.
 ///
 /// The generated block is remembered alongside the current one so that putting a block
-/// back the way it was *removes* the edit instead of recording a second one: a player who
+/// back the way it was *removes* the edit: a player who
 /// digs a hole and fills it in again leaves the world exactly as they found it, and the
 /// log exactly as long. Without that, every no-op edit is permanent.
 #[derive(Clone, Copy)]
@@ -660,7 +660,7 @@ mod tests {
     }
 
     /// An edit that puts a block back the way worldgen made it is not an edit. Without
-    /// this, digging a hole and filling it in leaves two entries behind forever — and the
+    /// this, digging a hole and filling it in leaves an entry behind forever — and the
     /// world's replicated size only ever grows.
     #[test]
     fn restoring_a_block_removes_the_edit() {

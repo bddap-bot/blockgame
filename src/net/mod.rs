@@ -1,7 +1,7 @@
 //! Multiplayer transport: an iroh message bus that moves [`Msg`]s between endpoints.
 //!
-//! There is no single-player code path. `blockgame` with no arguments is a host with zero
-//! peers connected; `blockgame join <TICKET>` is a peer. The same systems run either way.
+//! There is no single-player code path. A new world is a host with zero peers connected;
+//! `blockgame join <TICKET>` is a peer. The same systems run either way.
 //!
 //! The bus owns a set of links. A host listens, so it has N links; a peer never listens,
 //! so it has exactly one — the host it dialled, named by [`Role::Peer`] — and `Target::All`
@@ -119,8 +119,8 @@ const CLOSE_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// A live network session. Dropping it says goodbye and tears the endpoint down.
 pub struct Session {
-    /// The tokio runtime the connection tasks live on. Held so they keep running; the
-    /// game never blocks on it — sends and receives are non-blocking channel ops.
+    /// The tokio runtime the connection tasks live on. Held so they keep running; sends and
+    /// receives are non-blocking channel ops.
     rt: tokio::runtime::Runtime,
     router: Router,
     me: PlayerId,
@@ -298,8 +298,7 @@ impl<C: Clone> Bus<C> {
     /// final. Both this and [`Bus::end_link`] hold the links lock across their send, so a
     /// message either goes out while its link is live — strictly before that link's `Left` —
     /// or not at all. Without it, a datagram decoded in the moment a link died lands *after*
-    /// the departure, the game spawns the player it has just forgotten, and nothing ever
-    /// removes it again.
+    /// the departure.
     async fn deliver(&self, link: LinkId, msg: Msg) -> bool {
         let links = self.links.lock().await;
         let Some(peer) = links.sender(link) else {
@@ -535,9 +534,9 @@ impl ProtocolHandler for Proto {
 
 /// One of the [`MAX_INBOUND_LINKS`] inbound slots, released when the connection ends.
 ///
-/// Claimed before the connection is served rather than counted from the link map: the
-/// expensive part of a hostile connection — the read buffer, the two tasks — happens
-/// before the link is ever inserted, so counting links would bound the wrong thing.
+/// Claimed before the connection is served rather than counted from the link map: a connection
+/// may sit for [`HANDSHAKE_TIMEOUT`] before its link is ever inserted, so counting links would
+/// bound the wrong thing.
 struct InboundSlot(Arc<Bus>);
 
 impl InboundSlot {
@@ -608,7 +607,7 @@ async fn serve_link(conn: Connection, dialed: bool, bus: Arc<Bus>) -> Result<()>
     result
 }
 
-/// One link's outbound half. Every reliable write happens here and nowhere else, so a
+/// One link's outbound half. Every reliable write after the hello happens here, so a
 /// peer that stops reading stalls only its own queue.
 async fn write_link(
     mut send: SendStream,
@@ -874,10 +873,7 @@ mod tests {
         seen
     }
 
-    /// The ghost. A datagram decoded in the moment its link died, delivered after the
-    /// departure, spawns the player the game has just forgotten — and nothing ever removes
-    /// that avatar again: it stands there for the rest of the session and, on the
-    /// host, holds a spot where no block may be placed.
+    /// A datagram decoded in the moment its link died is not delivered after the departure.
     #[tokio::test]
     async fn a_message_cannot_follow_its_own_departure() {
         let (bus, mut inbox) = bus();

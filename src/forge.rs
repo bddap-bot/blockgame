@@ -20,8 +20,8 @@
 //! typed out in the world puts that thing in your hand — one selection, two views of it.
 //!
 //! **No words, and no second inventory.** What the player is told is carried by shape
-//! (each craftable has its own silhouette), by colour (the registry's own), by the beads,
-//! and by the bar beside each node — one notch per one you own, so crafting makes a
+//! (everything but a block has its own silhouette), by colour (the registry's own), by the
+//! beads, and by the bar beside each node — one notch per one you own, so crafting makes a
 //! visible thing grow. The only text in the mode is none.
 //!
 //! **What this module does not know.** It draws [`Pocket`] and it asks for crafts by
@@ -48,14 +48,13 @@ const TIER_GAP: f32 = 3.0;
 const COL_GAP: f32 = 2.6;
 const ROW_WIDTH: f32 = 11.5;
 
-/// How many you own before the bar beside a node stops growing. Ten notches is already
-/// taller than the node; past that the number stops being a shape and starts being a
-/// number, which is the thing this mode does not do.
+/// How many you own before the bar beside a node stops growing. Past ten the number stops being
+/// a shape and starts being a number, which is the thing this mode does not do.
 const BAR_CAP: u32 = 10;
 const BAR_NOTCH: f32 = 0.11;
 
 /// Seconds a craft's flying parts take to reach the thing they were spent on, and how
-/// long the product stays swollen afterwards.
+/// long the product stays swollen.
 const FLIGHT: f32 = 0.42;
 const POP: f32 = 0.30;
 
@@ -63,7 +62,7 @@ const POP: f32 = 0.30;
 /// from a script under `film`, so the rig itself never asks which.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct Nav {
-    /// Make one of whatever is in the middle.
+    /// Make the thing in the middle, or the next thing it needs.
     pub craft: bool,
     /// Back to the world.
     pub leave: bool,
@@ -169,7 +168,7 @@ impl Graph {
         let mut nodes: Vec<Node> = Vec::new();
         for t in highest..=lowest {
             // Registry order, so the same graph lays out the same way every time it is
-            // built — a cursor that jumped when the rig was rebuilt would be unusable.
+            // built — a rig that shuffled when it was rebuilt would be unusable.
             let mut here: Vec<Item> = Item::ALL
                 .iter()
                 .copied()
@@ -286,8 +285,7 @@ pub fn next_step(stock: &Inventory, want: Item) -> Option<Item> {
 // The silhouettes — what makes a nail read as a nail with no label under it.
 // ---------------------------------------------------------------------------
 
-/// A blank cube, for anything whose whole identity is its colour: the blocks, which the
-/// player has already been digging up all afternoon and knows on sight.
+/// A blank cube, for anything whose whole identity is its colour: the blocks.
 const BLOCK: &[Part] = &[part(
     Skin::Paint(Item::Grass),
     [1.0, 1.0, 1.0],
@@ -444,9 +442,9 @@ pub struct Built;
 #[derive(Resource)]
 pub struct Forge {
     pub graph: Graph,
-    /// The pile as of the last frame, so a count that went up can be spotted and cheered.
+    /// The pile when something last grew, so a count that went up can be spotted and cheered.
     seen: Inventory,
-    /// Rebuilt geometry is wanted next frame — set when the focus moves.
+    /// Rebuilt geometry is wanted — set when the rig opens and when the focus moves.
     dirty: bool,
 }
 
@@ -459,7 +457,7 @@ impl Forge {
         }
     }
 
-    /// What the rig is centred on, and so what the craft button pays for.
+    /// What the rig is centred on.
     pub fn middle(&self) -> Item {
         self.graph.item_at(self.graph.focus)
     }
@@ -498,7 +496,7 @@ pub struct Notch {
     lit: Handle<StandardMaterial>,
 }
 
-/// The ring the cursor wears.
+/// The ring around the thing in the middle.
 #[derive(Component)]
 pub struct Cursor;
 
@@ -693,7 +691,7 @@ pub fn rebuild(
                 .looking_at(ORIGIN + to, Vec3::Y)
                 .with_scale(Vec3::new(0.045, 0.045, along.length())),
         ));
-        // Beads sit on the middle two thirds of the string, so they never disappear
+        // Beads sit on the middle of the string, so they never disappear
         // behind the things at either end of it.
         for nth in 0..wire.need {
             let along_frac = if wire.need == 1 {
@@ -847,7 +845,7 @@ pub fn nodes(
 }
 
 /// The ring around the thing in the middle: green when the button in their hand would make
-/// one right now, amber when something under it still has to be dug up or built.
+/// one right now, amber when it would not.
 pub fn cursor(
     time: Res<Time>,
     pocket: Res<Pocket>,
@@ -909,7 +907,7 @@ pub fn eye(time: Res<Time>, forge: Res<Forge>, mut eye: Query<&mut Transform, Wi
         .rotation;
 }
 
-/// Celebrates whatever the pile says really appeared since last frame.
+/// Celebrates whatever the pile says really appeared.
 ///
 /// Driven off the [`Pocket`] rather than off the button, because the button is a *request*
 /// and the host is what answers it: on a peer the answer arrives a round trip later, and
@@ -1007,8 +1005,8 @@ mod tests {
         );
     }
 
-    /// No item is laid out twice, whatever is in the middle — a cursor cannot be in two
-    /// places, and a bead row that counted one of two copies would be a lie.
+    /// No item is laid out twice, whatever is in the middle — a bead row that counted one of
+    /// two copies would be a lie.
     #[test]
     fn every_item_appears_at_most_once() {
         for focus in Item::ALL {
@@ -1026,7 +1024,7 @@ mod tests {
     }
 
     /// What a player goes to the rig for: standing on a car, they can see what a car is
-    /// made of and what those are made of, without moving the cursor.
+    /// made of and what those are made of, without typing another code.
     #[test]
     fn the_focus_shows_its_whole_ancestry() {
         let g = Graph::around(Item::Car);
@@ -1065,7 +1063,7 @@ mod tests {
     /// One press, one thing made, deepest first. The whole of "multi-step crafting with
     /// no wait": from six wood and ten stone, a car is a run of presses and nothing else.
     #[test]
-    fn holding_the_button_builds_the_car_from_the_bottom_up() {
+    fn pressing_the_button_builds_the_car_from_the_bottom_up() {
         let mut stock = Inventory::default();
         stock.add(Item::Wood, 6);
         stock.add(Item::Stone, 10);
