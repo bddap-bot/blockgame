@@ -15,7 +15,7 @@ const HEADING_FONT: f32 = 46.0;
 const ROW_FONT: f32 = 30.0;
 /// The line under the list that says which button does what.
 const HINT_FONT: f32 = 22.0;
-/// Padding around a row, which is also the target a cursor has to land on.
+/// Padding around a row.
 const ROW_PAD: f32 = 10.0;
 
 const SELECTED: Color = Color::srgb(1.0, 0.85, 0.35);
@@ -57,16 +57,15 @@ impl Panel {
                     row_gap: Val::Px(12.0),
                     ..default()
                 },
-                // Above the pad and the crosshair, which the pause menu covers.
+                // Above the crosshair, which the pause menu covers.
                 GlobalZIndex(10),
             ))
             .id();
         Panel(root)
     }
 
-    /// Replaces everything in the panel. Rebuilding beats patching at this size: a short list
-    /// costs nothing to respawn, and there is then no way for what is on the screen to disagree
-    /// with the [`View`] it came from.
+    /// Replaces everything in the panel. Rebuilding beats patching: there is then no way
+    /// for what is on the screen to disagree with the [`View`] it came from.
     pub fn draw(&self, commands: &mut Commands, view: &View) {
         commands.entity(self.0).despawn_children();
         commands.entity(self.0).with_children(|ui| {
@@ -140,7 +139,7 @@ impl Panel {
 
 /// Moves a cursor by `delta` rows, wrapping at both ends.
 ///
-/// Wrapping rather than stopping because the list is short and the alternative is a
+/// Wrapping rather than stopping because the alternative is a
 /// child pressing down at the bottom and concluding the menu is broken. An empty list
 /// has no row to be on and stays at zero, which draws no cursor.
 pub fn step(cursor: usize, rows: usize, delta: i32) -> usize {

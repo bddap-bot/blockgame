@@ -151,7 +151,7 @@ pub struct MenuIntent {
     /// Rows to move the cursor, this frame.
     pub step: i32,
     pub confirm: bool,
-    /// Back out: leave the pause menu, or leave the game from the title.
+    /// Back out: leave the pause menu or the failure screen, or leave the game from the title.
     pub back: bool,
     /// Whether the stick was already pushed last frame. A held stick steps once, not
     /// once per frame — a list that scrolls at 60 rows a second is unusable.
@@ -161,7 +161,7 @@ pub struct MenuIntent {
 /// The d-pad, read on its own.
 ///
 /// Not folded into [`Intent`] with the walking and the shooting, because it goes on
-/// working inside the crafting rig: in the world it picks what you hold, inside the rig it
+/// working inside the crafting rig: in the world it picks a thing, inside the rig it
 /// picks what the rig is showing, and it is the same two presses either way.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct Drum {

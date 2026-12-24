@@ -47,7 +47,7 @@ const MESH_BUDGET: usize = 3;
 const UNLOAD_RADIUS: i32 = VIEW_RADIUS + 2;
 const _: () = assert!(UNLOAD_RADIUS > VIEW_RADIUS);
 /// Slack the host allows on a player's reach when checking their edit. The host checks
-/// against the pose that peer last sent, which is up to a round trip old; without the
+/// against the last pose it believed, which is up to a round trip old; without the
 /// slack a peer editing while sprinting would have legitimate edits refused.
 const REACH_LAG: f32 = 1.5;
 
@@ -78,7 +78,7 @@ struct WorldMaterial(Handle<StandardMaterial>);
 
 /// Everyone else in this world, exactly as the host last declared them — see
 /// [`Msg::Present`]. Their position is game state, not just something to draw: the host
-/// checks each peer's edits against where that peer last said it was.
+/// checks each peer's edits against it.
 #[derive(Resource, Default)]
 pub struct Peers(pub HashMap<PlayerId, PeerState>);
 
@@ -343,7 +343,7 @@ pub fn run(start: Start) -> anyhow::Result<()> {
     .add_systems(
         Update,
         (
-            // Gameplay input alone stops while the pause menu is up. The world keeps
+            // Gameplay input stops while the pause menu is up. The world keeps
             // running behind it — a host that froze everybody else's game by reading a
             // menu would be a worse thing than an unpaused world.
             gather_intent.run_if(in_state(Playing::Live)),
@@ -369,7 +369,7 @@ pub fn run(start: Start) -> anyhow::Result<()> {
     // thing out in the world and re-centre the rig on it, and the same picture of the pile
     // is under both. Paused is the exception — a d-pad press there is a menu row.
     //
-    // Ahead of the rig, because the rig hangs whatever the pad is holding: run after it and
+    // Ahead of the rig, because the rig hangs whatever the pad has picked: run after it and
     // a code typed inside the rig would land a frame late, which is a graph that lurches.
     .add_systems(
         Update,
@@ -545,8 +545,8 @@ fn apply_intent(
 
 /// What a body flat on its back can still ask for.
 ///
-/// One place, above everything that acts on an [`Intent`], so being winded gates driving,
-/// digging, placing, opening the rig and climbing into a car for free — rather than each of
+/// One place, above everything that acts on an [`Intent`], so being winded gates digging,
+/// placing, opening the rig and climbing into a car for free — rather than each of
 /// those systems having to remember a check, and one of them forgetting. Looking round and
 /// pausing survive: a child who cannot see out, or cannot reach the menu that quits, is
 /// stuck.
@@ -686,7 +686,7 @@ fn within_reach(actor: Vec3, pos: BlockPos, reach: f32) -> bool {
 /// and still cannot break bedrock or overwrite a block that is already there.
 ///
 /// `standing` is every player the host knows the position of, the actor included: a block
-/// may be placed inside none of them.
+/// may not be placed where any of them was last believed to be.
 ///
 /// `reach` is how far this player's own things let them *break* — see [`Inventory::reach`].
 /// Building is always arm's length, whatever they own: a gun knocks the top off the next
@@ -703,7 +703,7 @@ fn edit_is_legal(
         // Breaking. Bedrock is the floor of the world; breaking it drops you out of it.
         Block::Air => within_reach(actor, pos, reach) && world.block(pos) != Block::Bedrock,
         // Placing: only a voxel some item actually places, only into empty space, and
-        // never inside a player.
+        // never where a player was last believed to be.
         _ => {
             within_reach(actor, pos, Use::BARE_HAND.reach)
                 && block.placeable()
@@ -772,7 +772,7 @@ fn apply_if_legal(
 
 /// Whoever is asking for something: who they are, and where they say they are.
 ///
-/// The two travel together because every rule reads both — reach is checked against the
+/// The two travel together because an edit needs both — reach is checked against the
 /// position, and the cost is taken out of the pile belonging to the id. Splitting them
 /// into two arguments is how an edit gets checked against one player and paid for by
 /// another.
@@ -851,8 +851,8 @@ fn announce_inventory(session: &Session, who: PlayerId, inventory: &Inventory) {
 }
 
 /// The host's half of a craft: pay the recipe out of that player's pile and hand them the
-/// thing. Every rule lives in [`Inventory::craft`], so a modified client asking for a free
-/// car gets what an honest one would — nothing, unless the nails are there.
+/// thing. What it costs is settled in [`Inventory::craft`], so a modified client asking for
+/// a free car gets what an honest one would — nothing, unless the nails are there.
 fn submit_craft(session: &Session, inventories: &mut Inventories, who: PlayerId, item: Item) {
     let inventory = inventories.0.entry(who).or_default();
     if inventory.craft(item) {
@@ -992,7 +992,7 @@ fn aim_zoom(
     }
 }
 
-/// The craft button in the world opens the rig, on whatever you are holding.
+/// The craft button in the world opens the rig, on whatever you have picked.
 ///
 /// Making a thing is one press *inside* the rig now, not one press outside it: there is
 /// one place a recipe is paid, and it is the place the recipe is drawn.
@@ -1079,9 +1079,9 @@ fn let_go_of_the_mouse(
     grab_mouse(&mut cursor, false);
 }
 
-/// Where everybody is: this player, plus the last pose each peer sent. What the placement
-/// rules must not put a block inside of. Somebody who has not posed yet is nowhere in
-/// particular, so there is nowhere to keep clear for them.
+/// Where everybody is: this player, plus the last pose believed of each peer. What the
+/// placement rules must not put a block inside of. Somebody who has not posed yet is
+/// nowhere in particular, so there is nowhere to keep clear for them.
 fn standing(me: &Player, peers: &Peers) -> Vec<Vec3> {
     std::iter::once(me.pos)
         .chain(
@@ -1163,7 +1163,7 @@ fn net_receive(
                     Msg::Hello => {
                         // Answering costs a copy of every edit in the world and a frame
                         // per edited chunk, so a peer that keeps asking is answered once.
-                        // Their link ending forgets them, so a real reconnect is served.
+                        // Their last link ending forgets them, so a real reconnect is served.
                         if role.0 == Role::Host && welcomed.0.insert(from) {
                             // One frame per edited chunk, announced by a count. A world
                             // sent as a single message outgrows what can be encoded and
@@ -1196,8 +1196,8 @@ fn net_receive(
                     Msg::WorldPart { .. } => {}
                     Msg::Edit { pos, block } => {
                         let edit = match role.0 {
-                            // A peer's edit is a request, checked against where that peer
-                            // last said it was standing, and against what it is still
+                            // A peer's edit is a request, checked against where the host
+                            // last believed that peer was, and against what it is still
                             // allowed to ask for.
                             Role::Host => {
                                 // Somebody the host has never heard of, or who has not
@@ -1278,7 +1278,7 @@ fn net_receive(
                     Msg::Welcome { .. } => {}
                 }
             }
-            // A link appearing or disappearing is the whole of who is in this world, and
+            // A player's first link and last are the whole of who is in this world, and
             // only the host has more than one of them. A peer's single link is the host it
             // dialled, whose arrival it already knows about and whose departure ends the
             // game.
@@ -1466,8 +1466,7 @@ impl PeerState {
     }
 }
 
-/// Drops everything the game holds for a player who has gone: their model, and — on the
-/// host — their things.
+/// Drops a player who has gone: their model, and — on the host — their things.
 ///
 /// Their things go because identities are free, and a pile kept for somebody who left is
 /// memory a stranger can grow by reconnecting under a new key. Nothing outlives the
@@ -1660,8 +1659,7 @@ fn refresh_chunk(
     true
 }
 
-/// Takes the mouse, or gives it back. The pause menu needs a pointer the player can see
-/// and the world needs one it can keep, and this is the one place either happens.
+/// Takes the mouse, or gives it back: the one place either happens.
 pub fn grab_mouse(cursor: &mut Query<&mut CursorOptions, With<PrimaryWindow>>, grabbed: bool) {
     if let Ok(mut c) = cursor.single_mut() {
         c.grab_mode = if grabbed {
@@ -1748,8 +1746,8 @@ mod tests {
     }
 
     /// A player with plenty of every *block*, so a test about the world's rules is not
-    /// quietly answered by an empty pocket — and with no gun, because reach is the rule
-    /// most of these tests are about and a rifle in the pocket answers half of them.
+    /// quietly answered by an empty pocket — and with no gun, because a rifle in the
+    /// pocket would answer the ones about reach.
     fn stocked() -> Inventory {
         let mut inv = Inventory::default();
         for item in Item::ALL.iter().filter(|i| i.places().is_some()) {
@@ -1812,9 +1810,6 @@ mod tests {
         assert_eq!(world.block(air), Block::Air);
     }
 
-    /// Nobody may be walled in — not just the person placing the block. Checking only the
-    /// placer's own box left "build into the player standing next to you" open, and a
-    /// player inside a block cannot break their way out.
     #[test]
     fn a_block_may_not_be_placed_inside_another_player() {
         let (mut world, mut chunks, feet, surface) = standing_in_a_loaded_world();
@@ -2000,7 +1995,7 @@ mod tests {
         let inside_me = BlockPos::containing(feet);
         assert!(
             !apply_alone(&mut world, &mut chunks, feet, inside_me, Block::Stone),
-            "nobody may be walled into the world"
+            "placed a block inside themselves"
         );
 
         let beside_me = BlockPos::new(7, surface.y + 1, 8);
@@ -2161,8 +2156,7 @@ mod tests {
         );
     }
 
-    /// The whole gathering loop, which is where every recipe's ingredients come from:
-    /// break a block, and the block is yours.
+    /// The whole gathering loop: break a block, and the block is yours.
     #[test]
     fn breaking_a_block_puts_it_in_your_pocket() {
         let (mut world, mut chunks, feet, surface) = standing_in_a_loaded_world();
@@ -2298,7 +2292,7 @@ mod tests {
 
     /// A driver's feet are in the car, so driving spends the same travel allowance walking
     /// does. A car quicker than the budget would have its own driver refused as a
-    /// teleporter — the pose stream would drop them, and nobody would see them move.
+    /// teleporter.
     #[test]
     fn driving_stays_inside_the_travel_budget() {
         let mut travel = Budget::new(TRAVEL_RATE, TRAVEL_BURST);

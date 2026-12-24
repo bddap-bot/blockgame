@@ -34,13 +34,13 @@ const CELL: f32 = 32.0;
 const KEY_STEP: f32 = 50.0;
 /// Centre to centre from the middle of the pad out to one of its four clusters.
 const ARM_STEP: f32 = 150.0;
-/// Where the middle of the pad sits while it is open, and where the held thing sits while
+/// Where the middle of the pad sits while it is open, and where the picked thing sits while
 /// it is shut. It moves because the shut pad is a badge at the bottom of the screen and the
 /// open pad is a keyboard higher up it, and watching the badge fly into the middle
 /// of the keyboard is what says they are the same object.
 const PAD_AT: Vec2 = Vec2::new(640.0, 552.0);
 const REST_AT: Vec2 = Vec2::new(640.0, 742.0);
-/// The held thing, drawn bigger than a key: the one thing on this surface a player
+/// The picked thing, drawn bigger than a key: the one thing on this surface a player
 /// is looking at while they play.
 const HUB: f32 = 56.0;
 /// A little d-pad with one arm lit — the unit both halves of a code are drawn as.
@@ -62,7 +62,7 @@ const ASIDE: f32 = 0.62;
 /// How dark a thing you have none of is drawn. Darkened, never faded: fading it as well
 /// would multiply the two dimmings together on a cluster that is also pushed aside.
 const UNOWNED: f32 = 0.55;
-/// One cluster's plate, as a side. Everything that has to not overlap is derived from it.
+/// One cluster's plate, as a side.
 const CLUSTER: f32 = 2.0 * KEY_STEP + CELL + 14.0;
 
 /// Nothing on the pad may be drawn on top of anything else on it — two keys under one
@@ -76,13 +76,13 @@ const _: () = {
     assert!(KEY_STEP > CELL + 16.0, "the keys of a cluster overlap");
     assert!(
         (HUB + CHIP + 22.0) * 0.5 < ARM_STEP - CLUSTER * 0.5,
-        "the held thing is drawn inside a cluster"
+        "the picked thing is drawn inside a cluster"
     );
 };
 
 /// One coloured rectangle. The whole surface is a list of these, so what is on the screen
-/// is a pure function of the pad and the pile — which is what makes the layout testable
-/// without a window, and what lets the film draw the same pixels the game does.
+/// is a pure function of the pad, the pile and the pick — which is what makes the layout
+/// testable without a window, and what lets the film draw the same pixels the game does.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Quad {
     pub x: f32,
@@ -96,7 +96,7 @@ pub struct Quad {
 /// Everything the hotbar draws, in the Deck's pixels.
 ///
 /// Kept separate from [`crate::hud::HudRoot`] on purpose: the crosshair and the game's
-/// occasional line of words go away while the crafting rig is up, and this does not.
+/// occasional notice go away while the crafting rig is up, and this does not.
 #[derive(Component)]
 pub struct PadRoot;
 
@@ -113,7 +113,7 @@ struct Look<'a> {
     /// Where the middle of the pad is this frame, part way between its resting place and
     /// where it sits open.
     middle: Vec2,
-    /// 0 shut, 1 wide open — what everything fades by.
+    /// 0 shut, 1 wide open — what the clusters fade in by.
     bloom: f32,
     /// The same, eased: what everything *moves* by, so the clusters arrive before they
     /// finish fading in.
@@ -164,7 +164,7 @@ pub fn paint(pad: &Pad, pile: &Inventory, held: Item) -> Vec<Quad> {
     out
 }
 
-/// One arm of the pad: a dark plate and the four things behind that direction.
+/// One arm of the pad: a dark plate and the four keys behind that direction.
 fn cluster(out: &mut Vec<Quad>, look: &Look, arm: Dir) {
     // The arm a half-typed code is on is lit and the other three are pushed back — but
     // still drawn, because a child who pressed left and can see what is up, right and down
@@ -196,7 +196,7 @@ fn cluster(out: &mut Vec<Quad>, look: &Look, arm: Dir) {
             arm.tint().with_alpha(0.22 * bloom),
         );
         // A ring of the arm's own colour, so the lit cluster is the same colour as the key
-        // that opened it, as the spoke leading to it, and as the first chip under the held
+        // that opened it, as the spoke leading to it, and as the first chip under the picked
         // thing. Four places, one hue, one press.
         ring(
             out,
@@ -266,7 +266,7 @@ fn hub(out: &mut Vec<Quad>, look: &Look) {
     let code = code::of(held);
     let w = HUB + 16.0;
     let h = HUB + CHIP + 22.0;
-    // Solid at rest and see-through once the pad is open: with the whole rosette up, the
+    // Fainter once the pad is open: with the whole rosette up, the
     // hub is a reminder and not the subject.
     quad(
         out,
@@ -531,7 +531,7 @@ mod tests {
     }
 
     /// Shut, it is a badge in the corner of the eye and nothing else. The player is looking
-    /// at the world, and the surface that tells them what is in their hand may not be the
+    /// at the world, and the surface that tells them what they have picked may not be the
     /// thing in front of it.
     #[test]
     fn the_shut_pad_is_out_of_the_way() {
@@ -589,7 +589,7 @@ mod tests {
     /// Drawn against an empty pile on purpose: with nothing owned, nothing else on the pad
     /// is solid white, so what this measures really is the ring.
     #[test]
-    fn only_the_thing_in_your_hand_is_ringed() {
+    fn only_the_picked_thing_is_ringed() {
         let solid_white = |q: &&Quad| {
             let c = q.color.to_srgba();
             c.red > 0.95 && c.green > 0.95 && c.blue > 0.95 && c.alpha > 0.4

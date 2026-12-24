@@ -73,9 +73,7 @@ pub enum Msg {
     Pose { id: PlayerId, pose: Pose },
     /// Host → peer: everybody who is in this world, the host included.
     ///
-    /// The whole set rather than a join or a leave, because the pose stream beside it is
-    /// unordered against this one and unreliable. A set can only ever be applied to the same
-    /// answer, however it races with the poses — and it is also what a joiner needs, so
+    /// The whole set rather than a join or a leave, because it is also what a joiner needs, so
     /// there is one message for "who is here" rather than one per change plus a roster.
     Present { ids: Vec<PlayerId> },
     /// Peer → host: "make me one of these". The host owns every inventory, so a craft is asked
@@ -113,8 +111,7 @@ const _: () = assert!(BLOCKS_PER_CHUNK * EDIT_LEN + 64 <= MAX_FRAME_LEN);
 /// alone, and a pose varies only over what is in the hand and whether a car is out — a list
 /// `every_pose` can enumerate — so `datagram_messages_fit` checks the whole class
 /// exhaustively rather than sampling it. That is what lets the sender pick a transport from
-/// the message alone, with no runtime size check and no silent fallback to the reliable
-/// path.
+/// the message alone.
 pub const MAX_DATAGRAM_LEN: usize = 1024;
 
 /// Bytes of length prefix in front of every stream frame.
@@ -256,8 +253,7 @@ mod tests {
         }
     }
 
-    /// The guarantee that lets the sender pick a transport from the message alone, with no
-    /// runtime size check and no silent fallback to the reliable path.
+    /// The guarantee that lets the sender pick a transport from the message alone.
     #[test]
     fn datagram_messages_fit() {
         let datagrams: Vec<Msg> = one_of_each()

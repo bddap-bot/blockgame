@@ -47,7 +47,7 @@ impl Subject {
     }
 }
 
-/// The sky the game clears to, so the model is lit and backed the way it is in play.
+/// The sky the game clears to, so the model is backed the way it is in play.
 const BACKDROP: Color = Color::srgb(0.52, 0.72, 0.95);
 
 /// Frames rendered before the shot is taken. The first frame of a Bevy app has no

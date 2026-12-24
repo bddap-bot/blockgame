@@ -3,7 +3,7 @@
 //!
 //! It exists because the players are children on Steam Decks. A join ticket is
 //! sixty-four characters of hex, and a Deck in gaming mode has no keyboard to type one
-//! with and nowhere to paste one from. Everything here is reachable with a d-pad and A.
+//! with and nowhere to paste one from. Everything here is reachable with a controller.
 //!
 //! `blockgame join <TICKET>` still works and lands in the same place: a ticket on the
 //! command line is a choice already made, dialed through this screen without stopping at

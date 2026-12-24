@@ -69,7 +69,7 @@ impl Share {
     fn copy(&mut self, ticket: &str) -> Result<()> {
         let clipboard = match &mut self.clipboard {
             Some(clipboard) => clipboard,
-            // Opened on first use, not at startup: a machine with no display server
+            // Opened on first use, not at startup: a machine with no clipboard
             // still hosts perfectly well, and refusing to start over a clipboard would
             // be absurd.
             none => none.insert(arboard::Clipboard::new().context("opening the clipboard")?),
@@ -95,9 +95,8 @@ fn to_file(ticket: &str, path: &Path) -> Result<()> {
 mod tests {
     use super::*;
 
-    /// The file half must work on a machine with no display server at all — that is the
-    /// case it exists for, and it has to make its own directory on a machine that has
-    /// never run this game.
+    /// The file half has to make its own directory on a machine that has never run this
+    /// game.
     #[test]
     fn the_ticket_reaches_the_file() {
         let path = std::env::temp_dir()

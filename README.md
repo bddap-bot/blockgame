@@ -153,8 +153,8 @@ it in your hand.
 ## Falling
 
 Landing hard hurts. A drop of four blocks is free — a jump never costs anything — and past
-that the faster you hit the ground the more hearts it costs, with a thirty-block
-cliff taking a whole player.
+that the faster you hit the ground the more hearts it costs, with a drop of
+about thirty blocks taking a whole player.
 
 Running out is not death. There is nothing to lose and nowhere to wake up: you are flat on
 your back for three seconds, and then you get up where you landed with what those seconds

@@ -42,10 +42,10 @@ pub const SAFE_LANDING_SPEED: f32 = 15.0;
 const _: () = assert!(SAFE_LANDING_SPEED > JUMP_SPEED);
 
 /// The landing that takes a whole player, in blocks per second — what a drop of about
-/// thirty blocks arrives at. `the_worst_drop_is_a_cliff_somebody_could_fall_off` pins the
+/// thirty blocks arrives at. `thirty_blocks_is_the_worst_drop` pins the
 /// two together.
 ///
-/// Chosen against the world rather than derived from [`Fall::UNAIDED`], which is the mistake
+/// Chosen rather than derived from [`Fall::UNAIDED`], which is the mistake
 /// worth naming: terminal speed needs a drop of nearly sixty blocks and nothing in the
 /// terrain is that tall.
 pub const WORST_LANDING_SPEED: f32 = 39.5;
@@ -120,9 +120,9 @@ pub enum Motion {
 /// How the player's body is doing.
 ///
 /// Two states rather than a heart count and a `winded` flag beside it: "winded with seven
-/// hearts left" and "up and about with none" are both nonsense, and neither can be written
-/// down. Running out is not death — there is nothing to lose and nowhere to wake up — it is
-/// a few seconds flat on your back, and then back up on what those seconds healed.
+/// hearts left" is nonsense, and cannot be written down. Running out is not death — there
+/// is nothing to lose and nowhere to wake up — it is a few seconds flat on your back, and
+/// then back up on what those seconds healed.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Condition {
     /// On their feet, with this many of [`MAX_HEALTH`] hearts left. Always above zero.
@@ -189,8 +189,8 @@ pub struct Landing {
 /// Takes the block itself and not an `Option` of one on purpose. [`move_and_slide`] reports
 /// blocked-downwards both for a landing and for a move it could not evaluate at all —
 /// being pushed out of a block somebody built into you, or waiting on terrain nobody has
-/// generated — and a caller that let the second reach here would charge a child a whole
-/// player's health for touching nothing.
+/// generated — and a caller that let the second reach here would charge a child for
+/// touching nothing.
 pub fn land(speed: f32, ground: Block) -> Landing {
     let up = speed * ground.bounce();
     Landing {
@@ -368,7 +368,7 @@ impl Move {
 /// Moves the player box by `delta`, sliding along whatever it hits.
 ///
 /// `pos` must not already be inside a block. A player who is anyway — a peer can place one
-/// on you, since the host checks where it last heard you were — is pushed one
+/// on you, since the host checks where it last believed you were — is pushed one
 /// step toward a way out instead of moving.
 pub fn move_and_slide(world: &World, mut pos: Vec3, delta: Vec3) -> Move {
     match overlap(world, pos) {
@@ -487,7 +487,7 @@ fn step_once(world: &World, mut pos: Vec3, delta: Vec3) -> (Vec3, BVec3) {
     (pos, blocked)
 }
 
-/// One step toward the shallowest way out of the blocks a player is standing inside.
+/// One step out of the blocks a player is standing inside.
 ///
 /// Only ever called when [`overlap`] just answered [`Overlap::Solid`], so there is at
 /// least one block here to measure against — and never against [`Overlap::Unknown`], which
@@ -779,7 +779,7 @@ mod tests {
         assert!(!m.grounded(), "there is nothing known to stand on");
     }
 
-    /// The host checks a placement against where it last heard you were, so a peer can
+    /// The host checks a placement against where it last believed you were, so a peer can
     /// build a block into you.
     #[test]
     fn a_block_placed_inside_you_pushes_you_out() {
@@ -801,8 +801,7 @@ mod tests {
     /// Buried, with no single step to open space — a joiner spawning inside somebody's
     /// build. Pushing out the shallowest way swaps sides every frame and leaves them
     /// oscillating between two points for ever, which is stuck with jitter; climbing gets
-    /// them out. Nothing else can: from inside a block the raycast has nothing to target,
-    /// so they cannot dig their way free either.
+    /// them out.
     #[test]
     fn a_buried_player_climbs_out() {
         let mut w = floor_world();
@@ -873,10 +872,10 @@ mod tests {
         );
     }
 
-    /// The curve is pegged to a fall somebody can really take. Terminal speed needs a drop of
+    /// The curve is pegged to a thirty-block drop. Terminal speed needs a drop of
     /// nearly sixty blocks and the terrain has nothing like it.
     #[test]
-    fn the_worst_drop_is_a_cliff_somebody_could_fall_off() {
+    fn thirty_blocks_is_the_worst_drop() {
         assert!(
             (dropping(30.0) - WORST_LANDING_SPEED).abs() < 0.5,
             "thirty blocks lands at {}",
@@ -1050,7 +1049,7 @@ mod tests {
         p
     }
 
-    /// `n` frames at sixty a second, which is what the game really runs.
+    /// `n` frames at sixty a second.
     ///
     /// Deliberately without [`Condition::recover`] — that is the wrapper's job, and healing
     /// half a heart a second while measuring what a fall cost would measure neither.
@@ -1128,8 +1127,8 @@ mod tests {
     }
 
     /// [`move_and_slide`] reports blocked-downwards both for a landing and for a move it could
-    /// not evaluate. Reading the second as a landing on bare rock charges a child a whole
-    /// player's health for touching terrain nobody has generated yet.
+    /// not evaluate. Reading the second as a landing on bare rock charges a child for
+    /// touching terrain nobody has generated yet.
     #[test]
     fn waiting_for_terrain_is_not_a_fall_you_can_be_hurt_by() {
         let w = World::new(1, []);

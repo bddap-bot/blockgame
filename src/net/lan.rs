@@ -25,8 +25,7 @@ use super::wire;
 pub const PORT: u16 = 47331;
 
 /// A host that has not answered this recently has stopped hosting, and drops off the
-/// list. Long enough that one lost question does not make a game flicker, short enough
-/// that a game somebody closed is gone before a child walks the cursor onto it.
+/// list. Long enough that one lost question does not make a game flicker.
 const FORGET_AFTER: Duration = Duration::from_secs(5);
 
 /// Where a question is shouted.
@@ -71,8 +70,7 @@ pub struct Game {
 
 /// The host's half: answers questions with where to find this game.
 ///
-/// Answers are unicast back to whoever asked, so nothing here depends on a broadcast
-/// reaching a socket on the asking machine.
+/// Answers are unicast back to whoever asked.
 pub struct Beacon {
     sock: UdpSocket,
     name: String,
@@ -212,7 +210,7 @@ impl Search {
 ///
 /// A host lists every address it has bound, which on a machine with docker bridges is
 /// mostly addresses that go nowhere from here. The address the answer *came from* is the
-/// one address known to work in this direction, so it is always offered — paired with
+/// one address known to work in this direction, so it is offered too — paired with
 /// each port the host claims, since the answer arrived on the discovery port rather than
 /// on iroh's.
 fn dialable(claimed: &[SocketAddr], answered_from: IpAddr) -> Vec<TransportAddr> {
@@ -328,7 +326,7 @@ mod tests {
     /// from here — a host behind a docker bridge lists addresses that are unreachable
     /// from this side, and dialing only those is dialing nothing.
     #[test]
-    fn the_address_that_answered_is_always_dialable() {
+    fn the_address_that_answered_is_dialable() {
         let claimed: Vec<SocketAddr> = vec!["172.17.0.1:5000".parse().unwrap()];
         let addrs = dialable(&claimed, "192.168.1.20".parse().unwrap());
         assert!(addrs.contains(&TransportAddr::Ip("172.17.0.1:5000".parse().unwrap())));

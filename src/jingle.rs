@@ -8,8 +8,7 @@
 //!
 //! The tone is a pluck: a fast attack, an exponential decay, and one octave of overtone on
 //! top so it reads as an instrument rather than a beep. Short on purpose — a code is two
-//! presses in a fifth of a second when a practised thumb types it, and the notes have to
-//! stay out of each other's way at that speed.
+//! presses in a fifth of a second when a practised thumb types it.
 
 use std::sync::Arc;
 

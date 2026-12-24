@@ -111,8 +111,7 @@ impl Block {
             },
             Block::Cushion => BlockDef {
                 // Nothing in the world is pink, so a cushion reads as made rather than
-                // grown from across a valley — which is the point of the first thing a
-                // player crafts.
+                // grown from across a valley.
                 color: [0.86, 0.36, 0.60],
                 // A bounce reaches a sixth of the height it came from, so a ten-block drop
                 // throws a child a block and a half back up — visibly a trampoline, and not
@@ -362,8 +361,7 @@ impl Item {
                 },
                 recipe: &[(Item::Wood, 2), (Item::Nail, 1)],
             },
-            // The last word in digging. Nothing digs faster, because nothing may outrun
-            // `EDIT_RATE`.
+            // The last word in digging. Nothing digs faster.
             Item::Drill => ItemDef {
                 name: "drill",
                 class: Tool {

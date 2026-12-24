@@ -148,8 +148,7 @@ mod tests {
         }
     }
 
-    /// Only a host has a ticket worth sharing, and quitting is on the menu for both —
-    /// it is the only way out now that the chord is gone.
+    /// Only a host has a ticket worth sharing, and quitting is on the menu for both.
     #[test]
     fn a_peer_is_offered_no_ticket_and_both_can_leave() {
         assert_eq!(

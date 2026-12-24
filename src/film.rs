@@ -48,11 +48,11 @@ struct Film {
 }
 
 /// What the script does on one frame. Everything the film can do is something a player
-/// can do with one thumb, which is what keeps the film honest.
+/// can do, which is what keeps the film honest.
 enum Press {
     /// One key of the pad. Two of these in a row is a code.
     Key(Dir),
-    /// X: open the rig on what is held, or make one while it is open.
+    /// X: open the rig on what is picked, or make one while it is open.
     Craft,
     /// B: back out of the rig.
     Leave,
@@ -104,7 +104,7 @@ fn script() -> Vec<Beat> {
     code(&mut beats, &mut at, Item::Car, 40);
     beats.push(Beat(at, Press::Craft));
     at += 40;
-    // Out of the rig, back to the world, with a car in the pocket and a notch under it.
+    // Out of the rig, back to the world, with a car in the pocket.
     beats.push(Beat(at, Press::Leave));
     at += 20;
     code(&mut beats, &mut at, Item::Car, 40);
@@ -302,7 +302,7 @@ fn press(film: Res<Film>, mut drum: ResMut<Drum>, mut nav: ResMut<forge::Nav>) {
     }
 }
 
-/// The craft button opens the rig on what is held. It also *eats* that press, exactly as
+/// The craft button opens the rig on what is picked. It also *eats* that press, exactly as
 /// the game does by leaving the state: the press that opens the rig is not the press that
 /// pays for something in it.
 fn open_the_rig(
@@ -370,7 +370,7 @@ mod tests {
         assert!(length() > frames.last().copied().unwrap_or(0));
     }
 
-    /// Playing the script through the real pad ends with a car in hand — so the film shows
+    /// Playing the script through the real pad ends on the car — so the film shows
     /// the codes working rather than a sequence that only looks like it does.
     #[test]
     fn the_script_really_types_its_way_to_a_car() {

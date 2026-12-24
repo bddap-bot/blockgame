@@ -9,7 +9,7 @@
 //! and no sideways slip: the car hovers a hair above whatever the ground under its four
 //! corners is, drives along its own facing, and climbs anything up to [`MAX_CLIMB`]. That
 //! is the whole model — a step up is drivable, a wall is not, and the difference is one
-//! constant. Everything here is a pure function of `(&World, Car)`, so all of it is tested
+//! constant. Everything here is a pure function, so all of it is tested
 //! without a window.
 //!
 //! Cars are **not** host-authoritative state, and deliberately so. Where a car is, is the

@@ -159,8 +159,8 @@ pub const CAR: &[Part] = &[
 const HELD_AT: [f32; 3] = [0.35, 0.66, -0.20];
 const HELD_SIZE: f32 = 0.18;
 
-/// The materials [`SPACEMAN`] paints with. One per [`Skin`], plus one per [`Item`] for
-/// whatever is in the hand.
+/// The materials [`SPACEMAN`] and [`CAR`] paint with. One per [`Skin`], plus one per
+/// [`Item`] for whatever is in the hand.
 #[derive(Resource)]
 pub struct Palette {
     cube: Handle<Mesh>,
@@ -182,8 +182,7 @@ impl Palette {
                 ..default()
             })
         };
-        // Linear, because that is the space the registry's colours are in — the same
-        // numbers the mesher bakes into a block's faces.
+        // Linear, because that is the space the registry's colours are in.
         let items = std::array::from_fn(|i| {
             let [r, g, b] = Item::ALL[i].color();
             paint(Color::linear_rgb(r, g, b), 0.8)

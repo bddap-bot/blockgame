@@ -246,7 +246,7 @@ impl World {
     /// Reads a block. Out of vertical bounds, or in an unloaded chunk, reads as `Air`.
     ///
     /// Meshing relies on that: a chunk is only meshed once its neighbours are loaded, so
-    /// "unloaded reads as air" never leaks a hole into a visible mesh.
+    /// "unloaded reads as air" never draws a wall along a seam.
     pub fn block(&self, pos: BlockPos) -> Block {
         let Some(local) = pos.local() else {
             return Block::Air;
@@ -323,7 +323,7 @@ const SAND_UP_TO: i32 = 26;
 
 /// The canopy: one row per layer, as `(offset from the trunk top, horizontal reach)`.
 ///
-/// The one description of a canopy's shape. The chunk overscan below and the seam test
+/// The chunk overscan below and the seam test
 /// both derive from it, so a bigger canopy cannot quietly start getting clipped at chunk
 /// borders.
 const CANOPY: [(i32, i32); 3] = [(-1, 2), (0, 2), (1, 1)];
@@ -554,9 +554,8 @@ mod tests {
         );
     }
 
-    /// A local coordinate one past a chunk's edge names a slot in the next column along,
-    /// not this one, and `Chunk::get` would hand that block back as truth. The constructor
-    /// is the only way to make one, and it refuses.
+    /// A local coordinate past a chunk's edge is not a slot in it. The constructor is the
+    /// only way to make one, and it refuses.
     #[test]
     fn a_position_outside_a_chunk_is_not_a_local_position() {
         assert!(LocalPos::new(0, 0, 0).is_some());

@@ -14,7 +14,7 @@
 //! string, never a copy.
 //!
 //! **Two presses to any recipe.** The rig has no cursor of its own: it is hung around
-//! whatever the pad ([`crate::hotbar`]) is holding, and the pad stays on screen while the
+//! whatever the pad ([`crate::hotbar`]) has picked, and the pad stays on screen while the
 //! rig is up. So a code typed in here re-centres the graph on that thing, and the same code
 //! typed out in the world picks that thing — one selection, two views of it.
 //!
@@ -52,7 +52,7 @@ const ROW_WIDTH: f32 = 11.5;
 const BAR_CAP: u32 = 10;
 const BAR_NOTCH: f32 = 0.11;
 
-/// Seconds a craft's flying parts take to reach the thing they were spent on, and how
+/// Seconds a craft's first flying part takes to reach the thing it was spent on, and how
 /// long the product stays swollen.
 const FLIGHT: f32 = 0.42;
 const POP: f32 = 0.30;
@@ -419,7 +419,7 @@ fn repaint(p: &Part, as_item: Item) -> Part {
 // The rig — components, and the systems that build and animate it.
 // ---------------------------------------------------------------------------
 
-/// Everything the rig owns, so leaving is one despawn.
+/// Everything the rig owns, so leaving is one query.
 #[derive(Component)]
 pub struct Rig;
 
@@ -433,7 +433,7 @@ pub struct Built;
 /// The rig's state between frames: what the focus is, and what the pile looked like
 /// when something in it last grew.
 ///
-/// There is no cursor. The focus is the thing the pad is holding, and the pad
+/// There is no cursor. The focus is the thing the pad has picked, and the pad
 /// is the same two presses inside the rig as it is outside — so a rig cursor would be a
 /// second way to point at an item, next to a way that already reaches every item in two
 /// presses. The one that could be somewhere else was the one that went.
@@ -624,7 +624,7 @@ pub fn leave(mut commands: Commands, rig: Query<Entity, With<Rig>>) {
 
 /// Follows the pad, and asks for crafts.
 ///
-/// The rig has no navigation of its own: whatever the pad is holding is the
+/// The rig has no navigation of its own: whatever the pad has picked is the
 /// focus, so typing a code inside the rig re-centres it on that thing — and typing the
 /// same code outside picks the same thing. Two presses reach any recipe in the
 /// game from any other, which is a thing walking a graph could never promise.
@@ -820,7 +820,7 @@ pub fn notches(
     }
 }
 
-/// The things themselves: turning slowly, and swelling for a moment when one is made.
+/// The things themselves: turning slowly, and swelling for a moment when you gain one.
 ///
 /// The turn is not decoration. Every model in this game is a table of boxes, and a table
 /// of boxes seen dead-on is a flat coloured patch; turning is what makes a rifle read as
@@ -972,7 +972,7 @@ mod tests {
             for wire in &g.wires {
                 assert!(
                     g.nodes[wire.from].tier > g.nodes[wire.to].tier,
-                    "{:?} -> {:?} does not go up, with {focus:?} in the middle",
+                    "{:?} -> {:?} does not go up, around {focus:?}",
                     g.nodes[wire.from].item,
                     g.nodes[wire.to].item
                 );

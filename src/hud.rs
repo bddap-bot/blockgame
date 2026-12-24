@@ -5,7 +5,7 @@
 //! living room and the last thing anybody reads, and the pause menu shares the ticket
 //! on request anyway.
 //!
-//! What is left here is words, and words are for the grown-up holding the machine: where
+//! The words here are for the grown-up holding the machine: where
 //! the ticket went, and nothing else. What the player is told is drawn instead, on
 //! [`crate::hotbar`]'s pad and on [`crate::forge`]'s rig, neither of which has a letter on
 //! it. That is why this whole overlay goes away while the rig is up and the pad does not.

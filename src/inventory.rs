@@ -163,7 +163,7 @@ impl Inventories {
 #[derive(Resource, Default)]
 pub struct Pocket(pub Inventory);
 
-/// Which item the local player has picked — what the pad last typed.
+/// Which item the local player has picked.
 ///
 /// Separate from the inventory because you may pick something you have none of: that is
 /// how you get the rig to show you its recipe and decide to make one.
@@ -327,8 +327,7 @@ mod tests {
         );
     }
 
-    /// An update replaces the pile rather than adding to it: a resent or reordered
-    /// message must not leave a client believing it has twice what it has.
+    /// An update replaces the pile rather than adding to it.
     #[test]
     fn an_update_replaces_rather_than_accumulates() {
         let mut inv = Inventory::default();

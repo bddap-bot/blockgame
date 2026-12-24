@@ -555,8 +555,7 @@ impl Drop for InboundSlot {
     }
 }
 
-/// Runs one link for its whole life. Identical for the dialing and accepting sides —
-/// only who opens the stream differs.
+/// Runs one link for its whole life. The dialing side opens the stream and says hello.
 async fn serve_link(conn: Connection, dialed: bool, bus: Arc<Bus>) -> Result<()> {
     let peer = conn.remote_id();
     let (mut send, recv) = if dialed {
@@ -600,8 +599,6 @@ async fn serve_link(conn: Connection, dialed: bool, bus: Arc<Bus>) -> Result<()>
     datagrams.abort();
     writer.abort();
     bus.end_link(id).await;
-    // The datagram task held a Connection clone, so an explicit close is what actually
-    // ends the link rather than waiting out the idle timeout.
     conn.close(0u32.into(), b"link closed");
     result
 }

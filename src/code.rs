@@ -3,7 +3,7 @@
 //!
 //! A hotbar you *walk* costs one press per cell and grows a press longer every time the
 //! registry grows a row. A hotbar you *type* costs two presses for ever: four keys pick
-//! one of four arms, four keys pick one of four things on that arm, and sixteen keys is
+//! one of four arms, four keys pick one place on that arm, and sixteen keys is
 //! more than the game has to hold. Two presses reach anything, from anything, with no
 //! travel in between — so what a player learns is not where a thing sits in a line, it is
 //! a pair of thumb movements, and a pair of thumb movements is a thing a four-year-old
@@ -60,7 +60,7 @@ impl Dir {
     /// The colour this direction is drawn in, everywhere it is drawn.
     ///
     /// One hue per key, held to across the whole surface — the big pad, the little code
-    /// chips under a held thing, the flash a press makes. A child who has not worked out
+    /// chips under the picked thing, the flash a press makes. A child who has not worked out
     /// that the gold key is *right* has still worked out that the gold thing and the gold
     /// key go together, which is the same fact arriving by a different road.
     pub fn tint(self) -> Color {
@@ -173,7 +173,7 @@ pub fn at(code: Code) -> Option<Item> {
     ROSETTE[code.arm.index()][code.key.index()]
 }
 
-/// The four things on one arm, in key order. What the pad draws, and what a player sees
+/// The keys of one arm, in order. What the pad draws, and what a player sees
 /// the moment they press one direction.
 pub fn arm(arm: Dir) -> [Option<Item>; KEYS] {
     ROSETTE[arm.index()]
@@ -194,8 +194,7 @@ pub fn of(item: Item) -> Code {
 /// A note the pad has struck and nobody has played yet.
 ///
 /// Pushed rather than played, for the reason the rig pushes crafts: which speaker this
-/// comes out of, and whether there is one at all, is not the pad's business. It also means
-/// the film drives the pad, watches it strike, and never has to own an audio device.
+/// comes out of, and whether there is one at all, is not the pad's business.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Note {
     pub dir: Dir,
@@ -205,10 +204,9 @@ pub struct Note {
 
 /// The pad, mid-code.
 ///
-/// **Exactly two presses, always.** The first opens the pad on an arm; the second closes
+/// **Exactly two presses.** The first opens the pad on an arm; the second closes
 /// it, whatever it lands on. A press onto one of the spare keys picks nothing and the pad
-/// shuts anyway — so there is no cancel button to teach, no timeout to wait out, and no
-/// way to be left half-way through a code wondering which press the game is still holding.
+/// shuts anyway — so there is no cancel button to teach and no timeout to wait out.
 #[derive(Resource, Default)]
 pub struct Pad {
     arm: Option<Dir>,
@@ -275,7 +273,7 @@ impl Pad {
         self.struck = None;
     }
 
-    /// Moves the drawing on. The pad is open for exactly as long as a code is half typed.
+    /// Moves the drawing on. The pad opens while a code is half typed and shuts after.
     pub fn tick(&mut self, dt: f32) {
         let want = if self.arm.is_some() { 1.0 } else { 0.0 };
         self.bloom += (want - self.bloom) * (dt * BLOOM_RATE).min(1.0);
