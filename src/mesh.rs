@@ -2,8 +2,7 @@
 //!
 //! Naive culled faces — a quad is emitted only where a drawn block meets one that isn't
 //! drawn ([`crate::registry::Block::visible`] decides both halves of that, once).
-//! No greedy merging: it is ~40 lines instead of ~200 and holds a comfortable frame rate
-//! at the bones' draw distance. If the world ever needs bigger view distances, this
+//! No greedy merging. If the world ever needs bigger view distances, this
 //! function is the single place to make greedy.
 //!
 //! Block colour rides in vertex colours, so the entire world draws with ONE material and

@@ -4,7 +4,7 @@
     {
       "paths": ["**/*.md", "**/.gitignore", "LICENSE", "design/**", "docs/**"],
       "tests": [],
-      "why": "prose, the licence, the requirement drawings and the screenshot — no code to exercise"
+      "why": "prose, the licence, the requirement drawings and the pictures — no code to exercise"
     },
     {
       "paths": ["shell.nix", ".github/workflows/**"],
